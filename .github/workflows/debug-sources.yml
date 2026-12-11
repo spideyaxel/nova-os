@@ -1,0 +1,50 @@
+name: debug-sources
+
+# Diagnostic : ne teste QUE le téléchargement des sources, avec bash -x,
+# sortie complète. À supprimer après diagnostic.
+
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "Mode"
+        type: string
+        default: "all"
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    name: debug sources
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      LFS: /mnt/nova
+      NOVA_BOARD: rpi5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer curl + checksums
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq curl xz-utils
+
+      - name: Cache restore
+        uses: actions/cache/restore@v4
+        with:
+          path: sources/cache
+          key: nova-src-${{ hashFiles('sources/manifest/*.tsv') }}
+          restore-keys: nova-src-
+
+      - name: Propriété
+        run: sudo chown -R "$(id -un):$(id -gn)" output sources 2>/dev/null || true
+
+      - name: Rétablir la propriété
+        run: mkdir -p output sources
+
+      - name: Téléchargement diagnostic
+        run: |
+          echo "=== cache restauré : $(find sources/cache -type f 2>/dev/null | wc -l) fichiers, $(du -sh sources/cache 2>/dev/null | cut -f1) ==="
+          find sources/cache -maxdepth 2 -type f 2>/dev/null | head -20
+          echo "=== quelles sources manquent ? (ls paquet 1 par 1) ==="
+          bash -x scripts/10-fetch-sources.sh 2>&1
+        timeout-minutes: 25
