@@ -55,13 +55,15 @@ fi
 
 log_step "Transfert de propriété"
 
-chown -v lfs "$LFS"/{usr{,/*},var,etc,tools} 2>/dev/null | tail -n1
-chown -v lfs "$LFS/boot/firmware" 2>/dev/null | tail -n1
+chown -v lfs "$LFS"/{usr{,/*},var,etc,tools} 2>/dev/null | tail -n1 || true
+# /boot/firmware est une partition FAT : elle ne porte pas de propriétaire
+# UNIX. On ne tente pas de chown dessus (échouerait sous pipefail + set -e).
+# Les fichiers que NOVA y dépose sont installés en root, c'est sans objet.
 chmod -v a+wt "$LFS/sources" 2>/dev/null || true
 
 # Dossier de travail des tarballs, accessible en écriture au compte lfs
 mkdir -p "$LFS/sources"
-chown -v lfs "$LFS/sources" | tail -n1
+chown -v lfs "$LFS/sources" | tail -n1 || true
 chmod -v a+wt "$LFS/sources"
 
 log_step "Profil d'environnement du compte lfs"

@@ -22,11 +22,16 @@ warn() { ROWS+=("WARN|$1|$2"); WARN=$((WARN + 1)); }
 fail() { ROWS+=("FAIL|$1|$2"); FAIL=$((FAIL + 1)); }
 
 # Extrait la PREMIÈRE suite numérique x.y[.z] d'une sortie de commande.
-# Attention : un motif avec '.*' en tête est gourmand et capture le DERNIER
-# nombre de la ligne ("GNU bash, version 5.2.21" -> 2.21). On cherche donc
-# toutes les occurrences et on garde la première.
+# Matching shell pur (BASH_REMATCH) : pas de tube `grep | head`, qui
+# (1) renverrait 1 quand rien n'est trouvé et (2) pourrait recevoir SIGPIPE,
+# l'un comme l'autre tuant le script sous `set -euo pipefail`.
 first_version() {
-    grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1
+    local in
+    in="$(cat)"
+    if [[ "$in" =~ [0-9]+\.[0-9]+(\.[0-9]+)? ]]; then
+        printf '%s' "${BASH_REMATCH[0]}"
+    fi
+    return 0
 }
 
 # check_ver <label> <commande de version> <minimum> [maximum] [clé]
