@@ -1,0 +1,40 @@
+# NOVA OS — Raspberry Pi 5 (BCM2712)
+# Emplacement cible : /boot/firmware/config.txt sur la partition NOVA_BOOT
+#
+# Différences matérielles par rapport au Pi 4 :
+#   - firmware start5.elf (pas de bootcode.bin)
+#   - noyau kernel_2712.img, device tree bcm2712-rpi-5-b.dtb
+#   - PCIe natif (NVMe possible)
+# Aucun fichier de ce dossier n'est interchangeable avec un Pi 4.
+
+# --- architecture
+arm_64bit=1
+
+# --- noyau et device tree
+kernel=kernel_2712.img
+device_tree=bcm2712-rpi-5-b.dtb
+
+# --- affichage
+disable_overscan=1
+max_framebuffers=2
+display_auto_detect=1
+
+# --- pile graphique V3D 7.x + KMS
+# À VALIDER sur matériel réel avant d'être considéré comme acquis :
+# l'overlay vc4-kms-v3d sur BCM2712 dépend de la version du firmware.
+dtoverlay=vc4-kms-v3d
+
+# --- audio
+dtparam=audio=on
+
+# --- caméra
+camera_auto_detect=1
+
+# --- NVMe (optionnel, décommenter si un SSD PCIe est présent)
+# dtparam=nvme
+# dtparam=pciex1_gen=3
+
+# --- alimentation USB
+# usb_max_current_enable=1
+
+[all]

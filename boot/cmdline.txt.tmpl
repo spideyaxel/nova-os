@@ -1,0 +1,15 @@
+# NOVA OS — cmdline.txt (modèle)
+# Une seule ligne dans le fichier final : les commentaires "#" sont retirés
+# par image-builder/build-image.sh.
+#
+# {{ROOT_PARTUUID}} est remplacé par le PARTUUID réel de la partition root,
+# lu via blkid au moment de l'assemblage. On n'utilise JAMAIS /dev/mmcblk0p2 :
+# le nom du périphérique change selon le support (SD, USB, NVMe).
+#
+# console=tty1  : sortie console sur HDMI
+# console=serial0 : console série (GPIO 14/15) pour le débogage
+# rootwait      : attend que le stockage soit prêt (indispensable sur USB)
+# quiet         : supprime les messages noyau (niveau 4)
+# logo.nologo   : pas de logo Tux, NOVA a son propre écran de démarrage
+
+console=serial0,115200 console=tty1 root=PARTUUID={{ROOT_PARTUUID}} rootfstype=ext4 rootwait rw fsck.repair=yes quiet logo.nologo vt.global_cursor_default=0

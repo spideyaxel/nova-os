@@ -1,0 +1,43 @@
+# NOVA OS — Raspberry Pi 4B / 400 / CM4 (BCM2711)
+# Emplacement cible : /boot/firmware/config.txt sur la partition NOVA_BOOT
+#
+# Le firmware VideoCore lit CE fichier, puis charge kernel8.img.
+# Ne jamais copier ce fichier tel quel sur un Pi 5 : voir config.txt.rpi5.
+
+# --- architecture
+arm_64bit=1
+arm_boost=1
+
+# --- noyau et device tree (noms explicites, pas de défaut implicite)
+kernel=kernel8.img
+device_tree=bcm2711-rpi-4-b.dtb
+
+# --- affichage
+disable_overscan=1
+max_framebuffers=2
+display_auto_detect=1
+
+# --- pile graphique : V3D + KMS (obligatoire pour Wayland/labwc)
+# gpu_mem reste modeste : avec KMS, la mémoire GPU est allouée dynamiquement.
+gpu_mem=76
+dtoverlay=vc4-kms-v3d
+
+# --- audio
+dtparam=audio=on
+
+# --- caméra (détection automatique, pas de legacy)
+camera_auto_detect=1
+
+# --- USB / alimentation
+# Décommenter uniquement si l'alimentation du port USB-C est insuffisante :
+# usb_max_current_enable=1
+
+# --- surcouche CM4
+[cm4]
+otg_mode=1
+
+# --- surcouche Pi 400
+[pi400]
+arm_boost=1
+
+[all]
