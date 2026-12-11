@@ -95,9 +95,10 @@ Dernière mise à jour : 2026-12-11
   répertoires FHS, 7.6 /etc/passwd /etc/group /etc/hosts /etc/mtab + tester +
   journaux, 7.7-7.13 gettext/bison/perl/zlib/mpdecimal/texinfo/util-linux,
   7.14 nettoyage). `packages/ch07/ORDER.tsv` : 7 recettes.
-- `packages/ch08/` : 80 recettes + ORDER (9 patches LFS en manifeste,
-  8 référencées en chapitre 8 + 2 en chapitre 5 ; `sysvinit-3.14` non utilisé
-  puisque NOVA OS choisit systemd, pas sysvinit).
+- `packages/ch08/` : 80 recettes + ORDER (8 patches LFS en manifeste,
+  référencées dans les recettes ; `glibc-fhs` et `glibc-upstream` sont
+  appliquées en chapitre 5 *et* chapitre 8 ; les patches `sysvinit` /
+  `sysklogd` ont été retirés puisque NOVA OS choisit systemd, pas sysvinit).
 - Chapitre 7 = chapitre absent jusqu'ici : sans lui, le chroot n'avait ni make,
   ni /etc/passwd, ni tester → chapitre 8 impossible.
 - Sources hors image : `scripts/20-prepare-disk.sh` rassemble tous les
