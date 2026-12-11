@@ -77,7 +77,8 @@ jobs:
         run: sudo -E bash scripts/00-host-check.sh
 
       - name: Restaurer le cache des sources
-        uses: actions/cache@v4
+        id: src-cache
+        uses: actions/cache/restore@v4
         with:
           path: sources/cache
           key: nova-src-${{ hashFiles('sources/manifest/*.tsv') }}
@@ -201,6 +202,13 @@ jobs:
       - name: Rendre output/ lisible au runner
         if: always()
         run: sudo chown -R "$(id -un):$(id -gn)" output || true
+
+      - name: Sauvegarder le cache des sources
+        if: always() && steps.src-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: sources/cache
+          key: nova-src-${{ hashFiles('sources/manifest/*.tsv') }}
 
       - name: Sauvegarder l'image de build
         if: always()
