@@ -34,6 +34,10 @@ Trois options valides sont détaillées dans `documentation/01-build-architectur
 | B | VM ARM64 cloud (Hetzner CAX, Oracle A1, GH Actions `ubuntu-24.04-arm`) | Réelle, rapide (~1–2 h) | Itérations CI |
 | C | WSL2 x86_64 + `qemu-user-static` + chroot ARM64 | Réelle, très lente (×5–8) | Démarrage local sans matériel |
 
+**Option retenue : GitHub Actions ARM64.** Le runner `ubuntu-24.04-arm` est un
+vrai aarch64, donc le livre s'applique sans cross-compilation. Voir
+`documentation/05-ci-build.md` et `.github/workflows/build-arm64.yml`.
+
 **Aucune de ces options ne produit un résultat « simulé »** : dans les trois cas
 la toolchain, le noyau et le rootfs sont réellement compilés pour aarch64.
 
@@ -99,6 +103,18 @@ Puis :
 export NOVA_ROOT=/chemin/vers/nova
 sudo -E bash scripts/00-host-check.sh
 ```
+
+### Sans matériel ARM : GitHub Actions
+
+```bash
+gh workflow run build-arm64 -f board=rpi5 -f stage=prepare
+gh run watch
+gh run download --name NOVA-OS-rpi5     # une fois le stage "full" vert
+```
+
+Le runner `ubuntu-24.04-arm` est un vrai aarch64 : le livre s'applique tel quel.
+`scripts/ci/free-disk-space.sh` traite la contrainte des 14 Gio par défaut.
+Détails : `documentation/05-ci-build.md`.
 
 ---
 

@@ -20,6 +20,8 @@ Dernière mise à jour : 2026-12-11
 | Manifeste LFS (90 paquets + 9 patches) | ✅ réel | extrait de `linuxfromscratch.org`, MD5 inclus |
 | Pins noyau/firmware | ✅ réels | `raspberrypi/linux@7e257d1`, `firmware@73879f6` (2026-12-10) |
 | Scripts de pipeline (00→90) | ✅ écrits | non exécutés — pas d'hôte Linux |
+| CI GitHub Actions ARM64 | ✅ écrite | `ci.yml` + `build-arm64.yml`, non déclenchée |
+| Nettoyage disque runner (14→40 Gio) | ✅ écrit | `scripts/ci/free-disk-space.sh` |
 | Recettes chapitre 6 | ✅ 17/17 écrites | commandes extraites du livre |
 | Recettes chapitre 8 | ⬜ 0/79 | ordre défini dans `packages/ch08/ORDER.tsv` |
 
@@ -50,16 +52,14 @@ Dernière mise à jour : 2026-12-11
 
 | # | Action | Bloquant ? |
 |---|---|---|
-| 1 | Choisir l'hôte de build (option A/B/C) | **oui, pour tout le reste** |
-| 2 | `make host-check` sur cet hôte | non |
-| 3 | `make sources` (90 + 2 tarballs) | non |
-| 4 | `make disk && make build-user` | non |
-| 5 | `make toolchain` puis `make temp-tools` | non |
-| 6 | Écrire les 79 recettes chapitre 8 | oui pour `make system` |
-| 7 | `make system && make config && make finalize` | — |
-| 8 | `make kernel` | — |
-| 9 | `make image` puis **test sur Pi réel** | — |
-| 10 | Phase 6 : Mesa + Qt + labwc | après boot validé |
+| 1 | ~~Choisir l'hôte de build~~ → **GitHub Actions ARM64** | ✅ décidé |
+| 2 | Pousser le dépôt sur GitHub (public) et lancer `build-arm64` stage `prepare` | non |
+| 3 | Valider `make sources` (90 + 2 tarballs) sur runner réel | non |
+| 4 | Valider `make toolchain` puis `make temp-tools` | non |
+| 5 | Écrire les 79 recettes chapitre 8 | oui pour `make system` |
+| 6 | Lancer stage `full` → obtenir `NOVA-OS.img.xz` | — |
+| 7 | Flasher et **observer le `login:` sur Pi réel** | — |
+| 8 | Phase 6 : Mesa + Qt + labwc | après boot validé |
 
 ---
 

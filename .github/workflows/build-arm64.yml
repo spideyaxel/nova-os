@@ -1,0 +1,173 @@
+name: build-arm64
+
+# Construction réelle de NOVA OS sur un runner ARM64 natif.
+# C'est la seule façon d'obtenir une image sans posséder de matériel ARM :
+# le runner ubuntu-24.04-arm est un vrai aarch64, donc le livre LFS
+# arm64-13.1-systemd s'applique sans cross-compilation.
+#
+# Déclenchement manuel : Actions → build-arm64 → Run workflow.
+# Le stage "prepare" (sources + toolchain) valide l'infrastructure en ~1 h.
+# Le stage "full" va jusqu'à l'image, et échouera volontairement tant que les
+# 79 recettes du chapitre 8 ne sont pas écrites.
+
+on:
+  workflow_dispatch:
+    inputs:
+      board:
+        description: "Carte cible"
+        type: choice
+        options: [rpi5, rpi4]
+        default: rpi5
+      stage:
+        description: "Jusqu'où construire"
+        type: choice
+        options:
+          - prepare          # host-check + sources + disque + toolchain
+          - temporary-tools  # + chapitre 6
+          - full             # + système + noyau + image (nécessite ch. 8)
+        default: prepare
+      disk_gb:
+        description: "Taille du rootfs (Gio)"
+        type: string
+        default: "8"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}-${{ inputs.board }}
+  cancel-in-progress: false
+
+env:
+  LFS: /mnt/nova
+  NOVA_BOARD: ${{ inputs.board }}
+  NOVA_DISK_SIZE_GB: ${{ inputs.disk_gb }}
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  build:
+    name: NOVA OS ${{ inputs.board }} (${{ inputs.stage }})
+    # Le runner ARM64 public fournit 4 vCPU / 16 Gio. Un build LFS complet
+    # demande 2 à 4 h ; la limite GitHub est de 6 h.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+
+    steps:
+      - name: Afficher le contexte
+        run: |
+          echo "runner   : $(uname -m)"
+          echo "noyau    : $(uname -r)"
+          echo "cœurs    : $(nproc)"
+          echo "mémoire  : $(free -g | awk '/Mem:/{print $2" Gio"}')"
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Libérer de l'espace disque
+        run: sudo -E bash scripts/ci/free-disk-space.sh
+
+      - name: Installer les dépendances de build
+        run: sudo -E bash scripts/ci/setup-runner.sh
+
+      - name: Vérifier l'hôte (chapitre 2.2 du livre)
+        run: sudo -E bash scripts/00-host-check.sh
+
+      # Les sources pèsent ~1,5 Go : les mettre en cache évite de les
+      # retélécharger à chaque run. La clé dépend du manifeste, donc un
+      # changement de version invalide le cache automatiquement.
+      - name: Restaurer le cache des sources
+        uses: actions/cache@v4
+        with:
+          path: sources/cache
+          key: nova-sources-${{ hashFiles('sources/manifest/*.tsv') }}
+          restore-keys: nova-sources-
+
+      - name: Télécharger et vérifier les sources LFS
+        run: make sources
+
+      - name: Télécharger noyau et firmware Raspberry Pi
+        run: make sources-extra
+
+      - name: Créer le disque cible
+        run: make disk
+
+      - name: Préparer le compte de build
+        run: make build-user
+
+      - name: Construire la toolchain (chapitre 5)
+        run: make toolchain
+
+      - name: Construire les outils temporaires (chapitre 6)
+        if: inputs.stage != 'prepare'
+        run: make temp-tools
+
+      - name: Inventaire du chapitre 8
+        if: inputs.stage == 'full'
+        run: |
+          sudo -E bash scripts/50-enter-chroot.sh --run \
+            "bash /nova/scripts/60-build-system.sh --check" | tee ch08-inventory.txt
+
+      - name: Construire le système final (chapitre 8)
+        if: inputs.stage == 'full'
+        run: make system
+
+      - name: Configurer le système (chapitre 9)
+        if: inputs.stage == 'full'
+        run: make config
+
+      - name: Nettoyer (chapitre 11)
+        if: inputs.stage == 'full'
+        run: make finalize
+
+      - name: Compiler le noyau Raspberry Pi
+        if: inputs.stage == 'full'
+        run: make kernel
+
+      - name: Assembler l'image
+        if: inputs.stage == 'full'
+        run: make image
+
+      - name: Résumé
+        if: always()
+        run: |
+          {
+            echo "## NOVA OS — ${{ inputs.board }} / ${{ inputs.stage }}"
+            echo ""
+            echo "| étape | état |"
+            echo "|---|---|"
+            echo "| hôte | $(uname -m), $(nproc) cœurs |"
+            echo "| sources | $(ls sources/cache/lfs 2>/dev/null | wc -l) fichiers |"
+            echo "| toolchain | $(ls "$LFS/tools/.nova-stamps" 2>/dev/null | wc -l) tampon(s) |"
+            echo "| système | $(ls "$LFS/var/lib/nova/stamps" 2>/dev/null | wc -l) paquet(s) |"
+            echo "| disque libre | $(df -h / | tail -n1 | awk '{print $4}') |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Journal de build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ inputs.board }}-${{ inputs.stage }}
+          path: |
+            output/logs/
+            ch08-inventory.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Image NOVA OS
+        if: inputs.stage == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-OS-${{ inputs.board }}
+          path: |
+            output/NOVA-OS-*.img.xz
+            output/MANIFEST
+            output/kernel-${{ inputs.board }}.config
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Libérer les montages
+        if: always()
+        run: |
+          sudo -E bash scripts/50-enter-chroot.sh --umount || true
+          sudo -E bash scripts/20-prepare-disk.sh --umount || true

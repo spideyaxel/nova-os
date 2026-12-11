@@ -1,0 +1,71 @@
+name: ci
+
+# Vérifications rapides du dépôt : rien n'est compilé, mais tout ce qui peut
+# être faux dans la structure, les manifestes ou les scripts est détecté avant
+# de lancer un build de plusieurs heures.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  structure:
+    name: structure + manifestes + jetons
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Structure et manifestes
+        run: bash tests/run-all.sh
+
+      - name: Node disponible pour les jetons
+        run: node --version
+
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+
+      - name: Analyser tous les scripts
+        run: |
+          set -o pipefail
+          # -S warning : les infos de style ne cassent pas la CI, les vrais
+          # problèmes de correction (SC2086, SC2155, SC2015...) oui.
+          find scripts kernel image-builder tests -name '*.sh' -print0 \
+            | xargs -0 shellcheck -x -S warning
+
+  recipes:
+    name: couverture des recettes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inventaire chapitre 8
+        run: |
+          total=$(grep -vc '^#' packages/ch08/ORDER.tsv || true)
+          present=0
+          while IFS=$'\t' read -r nn slug pkg; do
+            [[ -z "$nn" || "$nn" == \#* ]] && continue
+            [[ -f "packages/ch08/${nn}-${slug}/recipe.sh" ]] && present=$((present+1))
+          done < packages/ch08/ORDER.tsv
+          echo "recettes chapitre 8 : $present / $total" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Pas d'échec tant que la phase 3 est en cours : on mesure, on ne ment pas.
+          if [[ "$present" -lt "$total" ]]; then
+            echo "::warning::$((total-present)) recette(s) encore à écrire — 'make system' échouera volontairement."
+          fi
