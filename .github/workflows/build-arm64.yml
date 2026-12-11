@@ -69,6 +69,7 @@ jobs:
 
       - name: Permissions repo - rendre lisible et scripts exécutables
         run: |
+          sudo chmod o+x /home/runner
           sudo chmod -R a+rX "$GITHUB_WORKSPACE"
           sudo find "$GITHUB_WORKSPACE" -name '*.sh' -exec chmod +x {} +
 
