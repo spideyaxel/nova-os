@@ -83,6 +83,12 @@ jobs:
           key: nova-src-${{ hashFiles('sources/manifest/*.tsv') }}
           restore-keys: nova-src-
 
+      # scripts/00-host-check.sh a tourné en root (sudo -E) et a créé output/
+      # root-owned. `make sources` tourne en tant que runner : rendre output/ et
+      # sources/ accessibles. Sans cela, échec à l'ouverture du journal.
+      - name: Restaurer la propriété de output/ et sources/
+        run: sudo chown -R "$(id -un):$(id -gn)" output sources
+
       - name: Télécharger et vérifier les sources LFS
         run: make sources
 
@@ -191,6 +197,10 @@ jobs:
         run: |
           sudo -E bash scripts/50-enter-chroot.sh --umount || true
           sudo -E bash scripts/20-prepare-disk.sh --umount || true
+
+      - name: Rendre output/ lisible au runner
+        if: always()
+        run: sudo chown -R "$(id -un):$(id -gn)" output || true
 
       - name: Sauvegarder l'image de build
         if: always()

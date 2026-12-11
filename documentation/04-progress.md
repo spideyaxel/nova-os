@@ -85,3 +85,54 @@ Dernière mise à jour : 2026-12-11
 | Pi 5 : `vc4-kms-v3d` encore évolutif | pas de Wayland accéléré | marqué « à valider » dans `config.txt.rpi5` |
 | OneDrive comme racine de build | corruption / lenteur | `nova_guard_workspace` avertit, `NOVA_BUILD_ROOT` dédié |
 | 96 Go libres seulement | build desktop Qt impossible | workspace sur disque séparé recommandé |
+
+---
+
+## 2026-12-11 — Build automatisé sur GitHub Actions (ARM64 réel)
+
+### Ce qui a changé
+- `scripts/45-chapter7.sh` + `packages/ch07/` : chapitre 7 complet (7.5
+  répertoires FHS, 7.6 /etc/passwd /etc/group /etc/hosts /etc/mtab + tester +
+  journaux, 7.7-7.13 gettext/bison/perl/zlib/mpdecimal/texinfo/util-linux,
+  7.14 nettoyage). `packages/ch07/ORDER.tsv` : 7 recettes.
+- `packages/ch08/` : 80 recettes + ORDER (9 patches LFS en manifeste,
+  8 référencées en chapitre 8 + 2 en chapitre 5 ; `sysvinit-3.14` non utilisé
+  puisque NOVA OS choisit systemd, pas sysvinit).
+- Chapitre 7 = chapitre absent jusqu'ici : sans lui, le chroot n'avait ni make,
+  ni /etc/passwd, ni tester → chapitre 8 impossible.
+- Sources hors image : `scripts/20-prepare-disk.sh` rassemble tous les
+  tarballs/patches dans un répertoire hôte et les monte en bind sur
+  $LFS/sources. Mode `--attach` pour reprendre une image existante ; plus de
+  trap qui détachait le loop device. Fin de image : démontage des montages
+  virtuels, du bind sources, puis du rootfs.
+- `20-prepare-disk.sh` : image GPT p1 FAT32 `NOVA_BOOT` 4 MiB→516 MiB +
+  p2 ext4 `NOVA_ROOT`, `root=PARTUUID=`, rien dans l'image hors le rootfs.
+- `scripts/00-host-check.sh` : version scanner réécrit (premier x.y[.z], pas le
+  dernier) ; FAILs "version illisible" corrigés.
+- `scripts/90-finalize.sh` : contrôles bloquants alignés sur l'ordre réel
+  (/etc/fstab écrit par build-image avec le PARTUUID ; /etc/os-release présent).
+- `image-builder/build-image.sh` : démontage complet avant umount $LFS ;
+  kernel/DTB/firmware exigés réellement (pas de faux .img) ; sorties
+  NOVA-OS-<board>.img + .img.xz + MANIFEST sha256.
+- Kernel : `raspberrypi/linux` rpi-6.18.y @ 7e257d16..., firmware @ 73879f6c... ;
+  bcm2712_defconfig (rpi5) / bcm2711_defconfig (rpi4) + fragments ;
+  kernel_2712.img / kernel8.img + bcm2712-rpi-5-b.dtb / bcm2711-rpi-4-b.dtb +
+  overlays ; Pi4 ≠ Pi5, rien n'est interchangeable.
+- CI : `.github/workflows/build-arm64.yml` `ubuntu-24.04-arm`, disk_gb, cache
+  sources + image (reprise `.nova-stamps`), chapitre 7 + 8 + 9 + 11 + noyau +
+  image, démontage, artifacts image + logs. `ci.yml` shellcheck corrigé
+  (SC2034/SC2154 exclusions documentées, corrections réelles SC2115/SC2164...).
+- Binutils 2.47 · GCC 16.2.0 · glibc 2.44 · systemd 261.2 · Perl 5.44 ·
+  Python 3.14 · Linux (LFS) 7.1.8 ; noyau RPi rpi-6.18.y.
+
+### Tests
+- `tests/run-all.sh` : 23 PASS / 0 FAIL (repo).
+- `bash -n` : 114 scripts, 0 erreur.
+- shellcheck local (0.10.0) `-S warning` : 0 problème (hors exclusions listées).
+- CI `.github/workflows/ci.yml` : succès.
+- **Build ARM64 complet : en cours** (run build-arm64, carte rpi5, image 6 Gio).
+
+### Pas encore vérifié
+- Image `.img` produite par CI mais **non testée sur matériel réel**.
+- `nova-pkg`, NOVA Desktop Qt/QML, apps, branding runtime : phases suivantes.
+- Boot hardware RPi4/Pi5 : requiert une carte physique + test `nova login:`.
