@@ -1,0 +1,52 @@
+# Build artifacts — never version these
+/output/*
+!/output/.gitkeep
+/sources/cache/*
+!/sources/cache/.gitkeep
+/sources/downloads/
+/toolchain/build/
+/toolchain/sysroot/
+/rootfs/stage/
+/rootfs/mnt/
+*.img
+*.img.xz
+*.img.gz
+*.iso
+*.log
+
+# Kernel build leftovers
+/kernel/build/
+/kernel/linux-*/
+/kernel/*.tar.*
+/kernel/modules/
+
+# Desktop / app build leftovers
+/build/
+**/build/
+**/.qmake.stash
+**/CMakeCache.txt
+**/CMakeFiles/
+**/qmldir.lock
+*.o
+*.a
+*.so
+*.so.*
+*.moc
+moc_*.cpp
+qrc_*.cpp
+*.user
+node_modules/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local overrides — never commit machine-specific config
+/local.conf
+/.env
+*.local.sh
