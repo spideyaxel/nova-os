@@ -1,0 +1,11 @@
+# NOVA OS - LFS ARM64 patch manifest
+# format: filename<TAB>url
+bzip2-1.0.8-install_docs-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/bzip2-1.0.8-install_docs-1.patch
+coreutils-9.11-i18n-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/coreutils-9.11-i18n-1.patch
+expect-5.45.4-gcc15-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/expect-5.45.4-gcc15-1.patch
+glibc-2.44-upstream_fixes-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-2.44-upstream_fixes-1.patch
+glibc-fhs-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-fhs-1.patch
+kbd-2.10.0-backspace-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/kbd-2.10.0-backspace-1.patch
+Python-3.14.7-openssl_4-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/Python-3.14.7-openssl_4-1.patch
+sysvinit-3.14-consolidated-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/sysvinit-3.14-consolidated-1.patch
+tar-1.35-acl_fix-1.patch	https://www.linuxfromscratch.org/patches/lfs/13.1/tar-1.35-acl_fix-1.patch

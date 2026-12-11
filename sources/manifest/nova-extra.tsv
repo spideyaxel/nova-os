@@ -1,0 +1,48 @@
+# NOVA OS — sources hors livre LFS (noyau Raspberry Pi, firmware, desktop)
+#
+# format : id<TAB>kind<TAB>ref<TAB>url<TAB>status
+#   kind   : git-tarball | release-tarball | tbd
+#   ref    : commit SHA (git-tarball) ou version (release-tarball)
+#   status : pinned (vérifié le 2026-12-11) | tbd (à épingler en phase concernée)
+#
+# Les entrées `tbd` ne doivent PAS être téléchargées : elles documentent la
+# dépendance, pas une version validée. Le script échoue si on tente de les
+# résoudre sans les avoir épinglées.
+
+# ---------------------------------------------------------------- noyau / boot
+linux-rpi	git-tarball	rpi-6.18.y@7e257d16dc8d2e5e9816852921b95f2d70df730f	https://github.com/raspberrypi/linux/archive/7e257d16dc8d2e5e9816852921b95f2d70df730f.tar.gz	pinned
+rpi-firmware	git-tarball	73879f6c4de809efb09a7c8926b2a29f977ce251	https://github.com/raspberrypi/firmware/archive/73879f6c4de809efb09a7c8926b2a29f977ce251.tar.gz	pinned
+rpi-userland	tbd	-	-	tbd
+
+# ---------------------------------------------------------------- stack graphique
+mesa	tbd	-	https://gitlab.freedesktop.org/mesa/mesa	tbd
+libdrm	tbd	-	https://dri.freedesktop.org/libdrm/	tbd
+wayland	tbd	-	https://gitlab.freedesktop.org/wayland/wayland	tbd
+wayland-protocols	tbd	-	https://gitlab.freedesktop.org/wayland/wayland-protocols	tbd
+wlroots	tbd	-	https://gitlab.freedesktop.org/wlroots/wlroots	tbd
+labwc	tbd	-	https://github.com/labwc/labwc	tbd
+xwayland	tbd	-	https://gitlab.freedesktop.org/xorg/xserver	tbd
+
+# ---------------------------------------------------------------- toolkits
+qtbase	tbd	-	https://download.qt.io/official_releases/qt/	tbd
+qtdeclarative	tbd	-	https://download.qt.io/official_releases/qt/	tbd
+qtwayland	tbd	-	https://download.qt.io/official_releases/qt/	tbd
+qtsvg	tbd	-	https://download.qt.io/official_releases/qt/	tbd
+
+# ---------------------------------------------------------------- polices (OFL)
+inter	tbd	-	https://github.com/rsms/inter	tbd
+jetbrains-mono	tbd	-	https://github.com/JetBrains/JetBrainsMono	tbd
+
+# ---------------------------------------------------------------- système
+pipewire	tbd	-	https://gitlab.freedesktop.org/pipewire/pipewire	tbd
+wireplumber	tbd	-	https://gitlab.freedesktop.org/pipewire/wireplumber	tbd
+networkmanager	tbd	-	https://gitlab.freedesktop.org/NetworkManager/NetworkManager	tbd
+bluez	tbd	-	https://github.com/bluez/bluez	tbd
+polkit	tbd	-	https://gitlab.freedesktop.org/polkit/polkit	tbd
+dbus-broker	tbd	-	https://github.com/bus1/dbus-broker	tbd
+
+# ---------------------------------------------------------------- fontes de vérité
+# Pins vérifiés via l'API GitHub le 2026-12-11 :
+#   raspberrypi/linux    default_branch = rpi-6.18.y
+#   rpi-6.18.y HEAD      = 7e257d16dc8d2e5e9816852921b95f2d70df730f
+#   raspberrypi/firmware HEAD = 73879f6c4de809efb09a7c8926b2a29f977ce251 (2026-12-10)
