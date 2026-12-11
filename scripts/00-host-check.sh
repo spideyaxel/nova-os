@@ -9,6 +9,7 @@
 set -uo pipefail
 
 NOVA_STEP="00-host-check"
+# shellcheck source=lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 nova_log_init
 
@@ -27,7 +28,7 @@ first_version() {
 
 # check_ver <label> <commande de version> <minimum> [maximum] [clé]
 check_ver() {
-    local label="$1" cmd="$2" min="$3" max="${4:-}" key="${5:-$1}"
+    local label="$1" cmd="$2" min="$3" max="${4:-}"
     local raw ver
     if ! raw="$(eval "$cmd" 2>/dev/null)"; then
         fail "$label" "absent"

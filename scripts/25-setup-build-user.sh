@@ -11,6 +11,7 @@
 set -uo pipefail
 
 NOVA_STEP="25-setup-build-user"
+# shellcheck source=lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 nova_log_init
 

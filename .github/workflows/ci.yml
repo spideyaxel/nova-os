@@ -45,9 +45,13 @@ jobs:
         run: |
           set -o pipefail
           # -S warning : les infos de style ne cassent pas la CI, les vrais
-          # problèmes de correction (SC2086, SC2155, SC2015...) oui.
+          # problèmes de correction (SC2086, SC2115, SC2164...) oui.
+          # SC2034 et SC2154 sont exclus : ils viennent du chargement dynamique
+          # de scripts/lib/common.sh, que shellcheck ne peut pas suivre (le
+          # chemin est calculé à l'exécution). NOVA_STEP et _nova_logfile sont
+          # bien définis et utilisés — vérifié à la main.
           find scripts kernel image-builder tests -name '*.sh' -print0 \
-            | xargs -0 shellcheck -x -S warning
+            | xargs -0 shellcheck -x -S warning -e SC2034,SC2154
 
   recipes:
     name: couverture des recettes

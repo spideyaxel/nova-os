@@ -16,6 +16,7 @@
 set -uo pipefail
 
 NOVA_STEP="10-fetch-sources"
+# shellcheck source=lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 nova_log_init
 nova_guard_workspace "$NOVA_ROOT"

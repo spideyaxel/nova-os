@@ -15,6 +15,7 @@
 set -uo pipefail
 
 NOVA_STEP="30-build-toolchain"
+# shellcheck source=lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 nova_log_init
 
@@ -64,13 +65,14 @@ mark() { touch "$STAMPS/$1"; log_ok "tampon : $1"; }
 # unpack <tarball> <repertoire-attendu>
 unpack() {
     local tb="$1" dir="$2"
-    [[ -d "$SRC/$dir" ]] && rm -rf "$SRC/$dir"
+    [[ -d "$SRC/$dir" ]] && rm -rf "${SRC:?}/${dir:?}"
     log_info "extraction $(basename -- "$tb")"
     tar -xf "$SRC/$tb" -C "$SRC" || die "extraction impossible : $tb"
     [[ -d "$SRC/$dir" ]] || die "répertoire attendu absent : $SRC/$dir"
 }
 
 # make_j : make respectant MAKEFLAGS du profil
+# shellcheck disable=SC2120
 make_j() { make ${MAKEFLAGS:-} "$@"; }
 
 needed=(
@@ -101,7 +103,7 @@ else
     unpack binutils-2.47.tar.xz binutils-2.47
     cd "$SRC/binutils-2.47" || die "cd binutils"
 
-    rm -rf build && mkdir -p build && cd build
+    rm -rf build && mkdir -p build && cd build || die "cd build"
 
     ../configure \
         --prefix="$LFS/tools" \
@@ -140,7 +142,7 @@ else
     sed -e '/lp64=/s/lib64/lib/' \
         -i.orig gcc/config/aarch64/t-aarch64-linux || die "sed aarch64-linux"
 
-    rm -rf build && mkdir -p build && cd build
+    rm -rf build && mkdir -p build && cd build || die "cd build"
 
     ../configure \
         --target="$LFS_TGT" \
@@ -206,7 +208,7 @@ else
     patch -Np1 -i ../glibc-fhs-1.patch || die "patch glibc-fhs"
     patch -Np1 -i ../glibc-2.44-upstream_fixes-1.patch || die "patch glibc upstream"
 
-    rm -rf build && mkdir -p build && cd build
+    rm -rf build && mkdir -p build && cd build || die "cd build"
     echo "rootsbindir=/usr/sbin" > configparms
 
     ../configure \
@@ -246,7 +248,7 @@ if stamped libstdcxx; then
 else
     log_step "5.6 Libstdc++ de GCC-16.2.0"
     cd "$SRC/gcc-16.2.0" || die "cd gcc (libstdc++)"
-    rm -rf build && mkdir -p build && cd build
+    rm -rf build && mkdir -p build && cd build || die "cd build"
 
     ../libstdc++-v3/configure \
         --host="$LFS_TGT" \

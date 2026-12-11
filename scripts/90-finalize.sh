@@ -12,6 +12,7 @@
 set -uo pipefail
 
 NOVA_STEP="90-finalize"
+# shellcheck source=lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 nova_log_init
 

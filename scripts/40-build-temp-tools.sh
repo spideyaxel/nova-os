@@ -13,6 +13,7 @@
 set -uo pipefail
 
 NOVA_STEP="40-build-temp-tools"
+# shellcheck source=lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 nova_log_init
 
@@ -89,7 +90,7 @@ for dir in "$RECIPES"/*/; do
     fi
 
     log_step "$name — $NOVA_NAME $NOVA_VERSION"
-    rm -rf "$WORK"
+    rm -rf "${WORK:?}"
     mkdir -p "$WORK"
     if ! tar -xf "$SRC/$NOVA_TARBALL" -C "$WORK"; then
         log_error "$name : extraction impossible"
@@ -100,7 +101,7 @@ for dir in "$RECIPES"/*/; do
     [[ -d "$srcdir" ]] || { log_error "$name : répertoire source introuvable"; FAILED=$((FAILED + 1)); continue; }
 
     topdir="$(pwd)"
-    cd "$srcdir" || { FAILED=$((FAILED + 1)); continue; }
+    cd "$srcdir" || { log_error "$name : cd impossible"; FAILED=$((FAILED + 1)); continue; }
 
     if nova_build >>"$_nova_logfile" 2>&1; then
         touch "$STAMPS/$name"
@@ -116,7 +117,7 @@ for dir in "$RECIPES"/*/; do
     cd "$topdir" || exit 1
 done
 
-rm -rf "$WORK"
+rm -rf "${WORK:?}"
 
 # ---------------------------------------------------------------------------
 log_step "Bilan chapitre 6"

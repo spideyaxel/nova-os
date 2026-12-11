@@ -14,6 +14,7 @@
 set -uo pipefail
 
 NOVA_STEP="ci-free-disk"
+# shellcheck source=../lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/lib/common.sh"
 nova_log_init
 

@@ -14,6 +14,7 @@
 set -uo pipefail
 
 NOVA_STEP="60-build-system"
+# shellcheck source=lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 nova_log_init
 
@@ -116,7 +117,7 @@ for e in "${ENTRIES[@]}"; do
 
     log_step "$rid — ${NOVA_NAME:-$pkg} ${NOVA_VERSION:-}"
 
-    rm -rf "$WORK"; mkdir -p "$WORK"
+    rm -rf "${WORK:?}"; mkdir -p "$WORK"
     if ! tar -xf "/sources/$NOVA_TARBALL" -C "$WORK"; then
         log_error "$rid : extraction impossible"
         FAILED=$((FAILED + 1)); FAILED_NAMES+=("$rid"); continue
@@ -141,7 +142,7 @@ for e in "${ENTRIES[@]}"; do
     popd >/dev/null || exit 1
 done
 
-rm -rf "$WORK"
+rm -rf "${WORK:?}"
 
 # ---------------------------------------------------------------------------
 log_step "Bilan chapitre 8"

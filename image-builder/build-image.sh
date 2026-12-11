@@ -14,6 +14,7 @@
 set -uo pipefail
 
 NOVA_STEP="90-build-image"
+# shellcheck source=../scripts/lib/common.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/../scripts/lib/common.sh"
 nova_log_init
 
