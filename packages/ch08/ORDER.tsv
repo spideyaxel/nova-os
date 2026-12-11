@@ -1,8 +1,7 @@
 # NOVA OS - ordre de construction du chapitre 8 (LFS arm64-13.1-systemd)
 # format : NN<TAB>slug<TAB>paquet
-# Le runner execute packages/ch08/NN-slug/recipe.sh dans cet ordre exact.
-# GRUB figure dans le livre mais n'est PAS utilise pour Raspberry Pi :
-# le Pi demarre sur le firmware VideoCore. Conserve pour une future cible UEFI.
+# 80 paquets, ordre exact du livre (Python inclus, entre mpdecimal et flit-core).
+# GRUB figure dans le livre mais n'est PAS utilise sur Raspberry Pi.
 01	man-pages	man-pages
 02	iana-etc	iana-etc
 03	glibc	glibc
@@ -54,31 +53,32 @@
 49	libffi	libffi
 50	sqlite	sqlite
 51	mpdecimal	mpdecimal
-52	flit-core	flit-core
-53	packaging	packaging
-54	wheel	wheel
-55	setuptools	setuptools
-56	meson	meson
-57	kmod	kmod
-58	coreutils	coreutils
-59	diffutils	diffutils
-60	findutils	findutils
-61	groff	groff
-62	grub	grub
-63	gzip	gzip
-64	iproute2	iproute2
-65	kbd	kbd
-66	libpipeline	libpipeline
-67	make	make
-68	patch	patch
-69	tar	tar
-70	texinfo	texinfo
-71	vim	vim
-72	markupsafe	markupsafe
-73	jinja2	jinja2
-74	systemd	systemd
-75	dbus	dbus
-76	man-db	man-db
-77	procps-ng	procps-ng
-78	util-linux	util-linux
-79	e2fsprogs	e2fsprogs
+52	python	python
+53	flit-core	flit-core
+54	packaging	packaging
+55	wheel	wheel
+56	setuptools	setuptools
+57	meson	meson
+58	kmod	kmod
+59	coreutils	coreutils
+60	diffutils	diffutils
+61	findutils	findutils
+62	groff	groff
+63	grub	grub
+64	gzip	gzip
+65	iproute2	iproute2
+66	kbd	kbd
+67	libpipeline	libpipeline
+68	make	make
+69	patch	patch
+70	tar	tar
+71	texinfo	texinfo
+72	vim	vim
+73	markupsafe	markupsafe
+74	jinja2	jinja2
+75	systemd	systemd
+76	dbus	dbus
+77	man-db	man-db
+78	procps-ng	procps-ng
+79	util-linux	util-linux
+80	e2fsprogs	e2fsprogs

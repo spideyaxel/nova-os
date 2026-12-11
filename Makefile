@@ -23,7 +23,7 @@ export NOVA_BUILD_ROOT ?= /srv/nova-build
 PYTHON ?= python3
 
 .PHONY: help all host-check sources sources-extra disk build-user toolchain \
-        temp-tools chroot system config finalize kernel image flash-test \
+        temp-tools chroot chapter7 system config finalize kernel image flash-test \
         status clean clean-image lint test
 
 help:
@@ -37,7 +37,8 @@ help:
 	@printf '  %-18s %s\n' "build-user"   "arborescence LFS + compte lfs (ch. 4)"
 	@printf '  %-18s %s\n' "toolchain"    "toolchain croisée (ch. 5)"
 	@printf '  %-18s %s\n' "temp-tools"   "outils temporaires (ch. 6)"
-	@printf '  %-18s %s\n' "chroot"       "ouvre le shell chroot (ch. 7)"
+	@printf '  %-18s %s\n' "chapter7"     "outils supplémentaires dans le chroot (ch. 7)"
+	@printf '  %-18s %s\n' "chroot"       "ouvre un shell chroot interactif (diagnostic)"
 	@printf '  %-18s %s\n' "system"       "système final (ch. 8)"
 	@printf '  %-18s %s\n' "config"       "configuration système (ch. 9)"
 	@printf '  %-18s %s\n' "finalize"     "nettoyage final (ch. 11)"
@@ -75,6 +76,9 @@ temp-tools:
 
 chroot:
 	@sudo -E bash scripts/50-enter-chroot.sh
+
+chapter7:
+	@sudo -E bash scripts/50-enter-chroot.sh --run "bash /nova/scripts/45-chapter7.sh"
 
 system:
 	@sudo -E bash scripts/50-enter-chroot.sh --run "bash /nova/scripts/60-build-system.sh"

@@ -1,0 +1,18 @@
+# NOVA OS — ordre de construction du chapitre 7
+# (LFS arm64-13.1-systemd : « Entering Chroot and Building Additional
+#  Temporary Tools »)
+#
+# Ces paquets sont construits DANS le chroot, à partir du compilateur
+# natif installé par le chapitre 6 (gcc-pass2 dans /usr/bin).
+# Les étapes purement système (création des répertoires, /etc/passwd,
+# /etc/group, nettoyage) sont dans scripts/45-chapter7.sh : ce ne sont pas
+# des paquets, elles n'ont donc pas de recette.
+#
+# format : NN<TAB>slug<TAB>paquet
+01	gettext	gettext
+02	bison	bison
+03	perl	perl
+04	zlib	zlib
+05	mpdecimal	mpdecimal
+06	texinfo	texinfo
+07	util-linux	util-linux

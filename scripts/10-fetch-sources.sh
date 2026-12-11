@@ -144,7 +144,10 @@ if [[ "$MODE" == "all" ]]; then
         fi
         case "$kind" in
             git-tarball)
-                fetch_one "${xid}-${ref:0:12}.tar.gz" "$url" "" "$EXTRA_DIR" sha
+                # ref peut être "branche@sha" ou juste un sha : on ne garde que
+                # le sha pour le nom de fichier (pas de '@' ni de '/' dedans).
+                sha="${ref##*@}"
+                fetch_one "${xid}-${sha:0:12}.tar.gz" "$url" "" "$EXTRA_DIR" sha
                 ;;
             release-tarball)
                 fetch_one "${xid}-${ref}.tar.xz" "$url" "" "$EXTRA_DIR" sha

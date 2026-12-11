@@ -23,8 +23,9 @@ apt-get update -qq || die "apt-get update a échoué"
 log_step "Installation des dépendances"
 # shellcheck disable=SC2086
 apt-get install -y -qq --no-install-recommends \
-    build-essential bison gawk gcc g++ m4 make patch perl python3 \
-    texinfo xz-utils bc libssl-dev \
+    build-essential bison flex gawk gcc g++ m4 make patch perl python3 \
+    texinfo xz-utils bc libssl-dev libelf-dev dwarves pkg-config cpio \
+    libncurses-dev \
     curl git ca-certificates \
     parted gdisk dosfstools e2fsprogs util-linux \
     rsync shellcheck zstd

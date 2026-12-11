@@ -67,9 +67,12 @@ fi
 
 # ---------------------------------------------------------------------------
 printf '\n6. Interdictions du projet\n'
-# Aucun script ne doit utiliser une base Debian/Ubuntu/Raspberry Pi OS ni Buildroot/Yocto
+# Aucun script ne doit utiliser une base Debian/Ubuntu/Raspberry Pi OS ni
+# Buildroot/Yocto. On ignore documentation/ (qui en parle pour l'interdire)
+# et tests/run-all.sh lui-même (qui contient le motif de recherche).
 if grep -rInE '(^|[^a-z])(debootstrap|buildroot|yocto|raspberrypi-os)' \
-        --include='*.sh' --include='Makefile' . 2>/dev/null | grep -v 'documentation/' >/dev/null; then
+        --include='*.sh' --include='Makefile' \
+        scripts kernel image-builder packages Makefile 2>/dev/null >/dev/null; then
     bad "référence à une base interdite détectée"
 else
     ok "aucune base interdite (Debian/Ubuntu/RPi OS, Buildroot, Yocto)"
