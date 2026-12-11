@@ -1,0 +1,83 @@
+{
+  "$schema": "https://design-tokens.org/schema.json",
+  "name": "NOVA OS Design Tokens",
+  "version": "0.1.0",
+  "description": "Source de verite machine des tokens NOVA Desktop. Voir documentation/02-design-system.md",
+  "meta": {
+    "license": "MIT",
+    "notes": "Aucune ressource Apple. Polices sous SIL OFL 1.1 (Inter, JetBrains Mono)."
+  },
+  "color": {
+    "accent": { "light": "#4B5BF5", "dark": "#7B8CFF" },
+    "accent-soft": { "light": "#E7E9FE", "dark": "#232A5C" },
+    "aurora": { "light": "#35E0C8", "dark": "#4BEFD8" },
+    "plasma": { "light": "#7B5CFF", "dark": "#9C86FF" },
+    "stellar": { "light": "#4C8DFF", "dark": "#6BA3FF" },
+    "solar": { "light": "#FFB020", "dark": "#FFC24D" },
+    "danger": { "light": "#FF453A", "dark": "#FF6961" },
+    "success": { "light": "#34C759", "dark": "#4CD964" },
+    "bg-base": { "light": "#F5F5F7", "dark": "#0E1016" },
+    "bg-surface": { "light": "#FFFFFF", "dark": "#181B23" },
+    "bg-elevated": { "light": "#FFFFFF", "dark": "#21252F" },
+    "bg-sidebar": { "light": "#F0F0F2", "dark": "#14171E" },
+    "border": { "light": "rgba(0,0,0,0.08)", "dark": "rgba(255,255,255,0.10)" },
+    "text-primary": { "light": "#1D1D1F", "dark": "#F2F3F7" },
+    "text-secondary": { "light": "#6E6E73", "dark": "#A0A4B0" },
+    "text-tertiary": { "light": "#8E8E93", "dark": "#71768A" }
+  },
+  "radius": {
+    "window": 12,
+    "card": 10,
+    "tile": 18,
+    "pill": 999,
+    "dock": 22
+  },
+  "space": {
+    "1": 2, "2": 4, "3": 6, "4": 8, "5": 12, "6": 16,
+    "7": 20, "8": 24, "9": 32, "10": 40, "11": 48
+  },
+  "font": {
+    "family": {
+      "ui": "Inter",
+      "display": "Inter Display",
+      "mono": "JetBrains Mono"
+    },
+    "style": {
+      "large-title": { "size": 26, "lineHeight": 32, "weight": 700 },
+      "title": { "size": 17, "lineHeight": 22, "weight": 600 },
+      "body": { "size": 13, "lineHeight": 18, "weight": 400 },
+      "body-emphasis": { "size": 13, "lineHeight": 18, "weight": 600 },
+      "caption": { "size": 11, "lineHeight": 14, "weight": 400 },
+      "menubar": { "size": 13, "lineHeight": 16, "weight": 500 },
+      "dock-label": { "size": 10, "lineHeight": 12, "weight": 500 }
+    }
+  },
+  "effect": {
+    "blur-shell": { "radius": 24, "passes": 3 },
+    "blur-dock": { "radius": 32, "saturate": 1.2 },
+    "shadow-window": "0 18px 48px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.18)",
+    "shadow-dock": "0 10px 30px rgba(0,0,0,0.22)",
+    "border-highlight": "inset 0 1px 0 rgba(255,255,255,0.55)"
+  },
+  "motion": {
+    "instant": { "duration": 90, "easing": "cubic-bezier(0.2,0.9,0.3,1)" },
+    "hover": { "duration": 160, "easing": "cubic-bezier(0.2,0.9,0.3,1)" },
+    "open": { "duration": 260, "easing": "cubic-bezier(0.32,0.72,0,1)" },
+    "window": { "duration": 320, "easing": "cubic-bezier(0.22,1,0.36,1)" },
+    "dock-magnify": { "spring": { "stiffness": 380, "damping": 30 } }
+  },
+  "layout": {
+    "topbar-height": 28,
+    "dock-icon": 56,
+    "dock-margin-bottom": 12,
+    "dock-magnify-max": 1.55,
+    "dock-magnify-range": 3,
+    "titlebar-height": 38,
+    "traffic-light-size": 12,
+    "traffic-light-gap": 8,
+    "traffic-light-margin": 12,
+    "sidebar-width": 300,
+    "list-row-height": 28,
+    "content-padding": 20
+  }
+}
