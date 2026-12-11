@@ -132,6 +132,13 @@ jobs:
         if: inputs.stage == 'full'
         run: sudo -E bash scripts/50-enter-chroot.sh --run "bash /nova/scripts/90-finalize.sh"
 
+      # Le noyau est installé dans $LFS/boot/firmware : le rootfs doit rester
+      # monté, mais les systèmes de fichiers virtuels du chroot doivent être
+      # retirés pour que build-image.sh puisse démonter $LFS proprement.
+      - name: Démonter le chroot
+        if: inputs.stage == 'full'
+        run: sudo -E bash scripts/50-enter-chroot.sh --umount
+
       - name: Compiler le noyau Raspberry Pi
         if: inputs.stage == 'full'
         run: sudo -E bash kernel/build-kernel.sh

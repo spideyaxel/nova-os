@@ -128,6 +128,23 @@ log_ok "/etc/hostname + /etc/hosts"
 # ---------------------------------------------------------------------------
 log_step "Synchronisation et démontage"
 sync
+
+# Les systèmes de fichiers virtuels du chroot (scripts/50-enter-chroot.sh) sont
+# encore montés sous $LFS à ce stade. Il faut les retirer AVANT $LFS, sinon le
+# noyau refuse le démontage et aucune image ne peut être produite.
+for p in nova run sys proc dev/pts dev/shm dev; do
+    if mountpoint -q "$LFS/$p" 2>/dev/null; then
+        umount -l "$LFS/$p" 2>/dev/null && log_info "démonté \$LFS/$p" || true
+    fi
+done
+
+# Le répertoire des sources est un bind mount de l'hôte (scripts/20-prepare-disk.sh) :
+# tant qu'il est monté, le noyau refuse de démonter $LFS ("target is busy").
+if mountpoint -q "$LFS/sources" 2>/dev/null; then
+    umount "$LFS/sources" || umount -l "$LFS/sources" || die "démontage de \$LFS/sources impossible"
+    log_info "sources hôte démontées"
+fi
+
 mountpoint -q "$BOOTDIR" && umount "$BOOTDIR" || true
 sync
 umount "$LFS" || die "démontage du rootfs impossible (fichier encore ouvert ?)"

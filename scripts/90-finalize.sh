@@ -76,7 +76,10 @@ log_ok "/etc/nova/build-info"
 log_step "Contrôles de cohérence"
 
 checks_failed=0
-for f in /bin/bash /usr/bin/env /usr/lib/systemd/systemd /etc/fstab /usr/lib/os-release; do
+# /etc/fstab est écrit par image-builder/build-image.sh, APRÈS cette étape :
+# son PARTUUID n'existe qu'une fois la partition créée. Il ne peut donc pas
+# figurer dans les contrôles bloquants ici (il l'est dans build-image.sh).
+for f in /bin/bash /usr/bin/env /usr/lib/systemd/systemd /etc/os-release; do
     if [[ -e "$f" ]]; then
         log_ok "$f"
     else
@@ -85,9 +88,9 @@ for f in /bin/bash /usr/bin/env /usr/lib/systemd/systemd /etc/fstab /usr/lib/os-
     fi
 done
 
-if [[ -e /etc/os-release ]] && [[ ! -e /usr/lib/os-release ]]; then
-    log_warn "/etc/os-release existe mais /usr/lib/os-release est absent (les deux sont attendus)"
-fi
+for f in /etc/fstab /usr/lib/os-release; do
+    [[ -e "$f" ]] || log_warn "$f absent à ce stade (attendu : écrit par build-image.sh)"
+done
 
 (( checks_failed == 0 )) || die "$checks_failed fichier(s) essentiel(s) manquant(s)"
 

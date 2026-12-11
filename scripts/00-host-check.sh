@@ -21,9 +21,12 @@ pass() { ROWS+=("PASS|$1|$2"); }
 warn() { ROWS+=("WARN|$1|$2"); WARN=$((WARN + 1)); }
 fail() { ROWS+=("FAIL|$1|$2"); FAIL=$((FAIL + 1)); }
 
-# Extrait la première suite numérique d'une sortie de commande.
+# Extrait la PREMIÈRE suite numérique x.y[.z] d'une sortie de commande.
+# Attention : un motif avec '.*' en tête est gourmand et capture le DERNIER
+# nombre de la ligne ("GNU bash, version 5.2.21" -> 2.21). On cherche donc
+# toutes les occurrences et on garde la première.
 first_version() {
-    sed -nE 's/.*[^0-9]([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/p' | head -n1
+    grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1
 }
 
 # check_ver <label> <commande de version> <minimum> [maximum] [clé]
@@ -34,7 +37,9 @@ check_ver() {
         fail "$label" "absent"
         return
     fi
-    ver="$(printf '%s\n' "$raw" | head -n1 | first_version)"
+    # Toute la sortie est analysée : `perl -v` place son numéro de version
+    # sur la deuxième ligne, pas la première.
+    ver="$(printf '%s\n' "$raw" | first_version)"
     if [[ -z "$ver" ]]; then
         warn "$label" "version illisible : ${raw:0:40}"
         return
