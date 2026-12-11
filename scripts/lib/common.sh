@@ -126,21 +126,38 @@ nova_download() {
         return 0
     fi
     mkdir -p "$(dirname -- "$dest")"
-    for ((i = 1; i <= retries; i++)); do
-        log_info "téléchargement ($i/$retries) $(basename -- "$dest")"
-        rm -f "$dest.part"
-        # Téléchargement FRAIS à chaque essai (pas de reprise --continue-at -,
-        # qui échoue si le serveur ne gère pas les plages ou si un .part
-        # incomplet traîne). Un transfert immobile 60 s est abandonné
-        # (--speed-time/--speed-limit) ; max-time 300 borne chaque essai.
-        if curl --fail --location --retry 1 --retry-delay 2 \
-                --connect-timeout 20 --max-time 300 \
-                --speed-time 60 --speed-limit 1024 \
-                --output "$dest.part" "$url" >>"$_nova_logfile" 2>&1; then
-            mv -f "$dest.part" "$dest"
-            return 0
+
+    # Repli miroir pour les sources GNU : mirrors.kernel.org <-> ftp.gnu.org.
+    local alt="" u
+    if [[ "$url" == *mirrors.kernel.org/gnu/* ]]; then
+        alt="${url/mirrors.kernel.org/ftp.gnu.org}"
+    elif [[ "$url" == *ftp.gnu.org/gnu/* ]]; then
+        alt="${url/ftp.gnu.org/mirrors.kernel.org}"
+    fi
+    local -a urls=("$url")
+    [[ -n "$alt" ]] && urls+=("$alt")
+
+    local n=${#urls[@]}
+    for u in "${urls[@]}"; do
+        for ((i = 1; i <= retries; i++)); do
+            log_info "téléchargement ($i/$retries) $(basename -- "$dest")  [$u]"
+            rm -f "$dest.part"
+            # Téléchargement FRAIS à chaque essai (pas de reprise
+            # --continue-at -, qui échoue si le serveur ne gère pas les plages
+            # ou si un .part incomplet traîne). Un transfert immobile 60 s est
+            # abandonné (--speed-time/--speed-limit) ; max-time 300 borne.
+            if curl --fail --location --retry 1 --retry-delay 2 \
+                    --connect-timeout 20 --max-time 300 \
+                    --speed-time 60 --speed-limit 1024 \
+                    --output "$dest.part" "$u" >>"$_nova_logfile" 2>&1; then
+                mv -f "$dest.part" "$dest"
+                return 0
+            fi
+            sleep 2
+        done
+        if (( n > 1 )); then
+            log_warn "$(basename -- "$dest") : échec $u, repli $alt"
         fi
-        sleep 2
     done
     rm -f "$dest.part"
     log_error "échec du téléchargement : $url"
