@@ -37,7 +37,7 @@ jusqu'à 30 Gio, pas en dessous.
 ## 1. Sources (≈ 15 min, ~1,5 Go)
 
 ```bash
-make sources          # 91 paquets + 9 patches LFS
+make sources          # 90 paquets + 9 patches LFS
 make sources-extra    # noyau rpi-6.18.y + firmware Raspberry Pi
 ```
 

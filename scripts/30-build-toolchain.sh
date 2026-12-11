@@ -32,9 +32,11 @@ FORCE=0
 if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
     id -u lfs >/dev/null 2>&1 || die "compte lfs absent : lancer scripts/25-setup-build-user.sh"
     chown -R lfs "$NOVA_OUTPUT/logs" 2>/dev/null || true
+    FORCE_ARG=""
+    [[ $FORCE -eq 1 ]] && FORCE_ARG="--force"
     log_info "ré-exécution sous le compte lfs"
     exec su lfs -c "LFS='$LFS' NOVA_ROOT='$NOVA_ROOT' NOVA_OUTPUT='$NOVA_OUTPUT' \
-        NOVA_LOGS='$NOVA_LOGS' bash '$NOVA_ROOT/scripts/30-build-toolchain.sh' ${FORCE:+--force}"
+        NOVA_LOGS='$NOVA_LOGS' bash '$NOVA_ROOT/scripts/30-build-toolchain.sh' $FORCE_ARG"
 fi
 
 [[ "$(id -un)" == "lfs" ]] || die "doit être exécuté en root (ré-exécution auto) ou en lfs"

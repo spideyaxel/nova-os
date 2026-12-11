@@ -95,15 +95,15 @@ declare -a FAILED_NAMES=()
 
 for e in "${ENTRIES[@]}"; do
     IFS=':' read -r nn slug pkg <<<"$e"
-    id="${nn}-${slug}"
-    recipe="$RECIPES/${id}/recipe.sh"
+    rid="${nn}-${slug}"
+    recipe="$RECIPES/${rid}/recipe.sh"
 
-    if [[ -n "$ONLY" && "$id" != *"$ONLY"* ]]; then
+    if [[ -n "$ONLY" && "$rid" != *"$ONLY"* ]]; then
         SKIPPED=$((SKIPPED + 1)); continue
     fi
 
-    if [[ $FORCE -eq 0 && -f "$STAMPS/$id" ]]; then
-        log_info "$id : déjà construit"
+    if [[ $FORCE -eq 0 && -f "$STAMPS/$rid" ]]; then
+        log_info "$rid : déjà construit"
         SKIPPED=$((SKIPPED + 1)); continue
     fi
 
@@ -111,30 +111,30 @@ for e in "${ENTRIES[@]}"; do
     # shellcheck disable=SC1090
     . "$recipe"
 
-    [[ -n "${NOVA_TARBALL:-}" ]] || die "$id : NOVA_TARBALL non défini"
-    [[ -f "/sources/$NOVA_TARBALL" ]] || die "$id : source absente /sources/$NOVA_TARBALL"
+    [[ -n "${NOVA_TARBALL:-}" ]] || die "$rid : NOVA_TARBALL non défini"
+    [[ -f "/sources/$NOVA_TARBALL" ]] || die "$rid : source absente /sources/$NOVA_TARBALL"
 
-    log_step "$id — ${NOVA_NAME:-$pkg} ${NOVA_VERSION:-}"
+    log_step "$rid — ${NOVA_NAME:-$pkg} ${NOVA_VERSION:-}"
 
     rm -rf "$WORK"; mkdir -p "$WORK"
     if ! tar -xf "/sources/$NOVA_TARBALL" -C "$WORK"; then
-        log_error "$id : extraction impossible"
-        FAILED=$((FAILED + 1)); FAILED_NAMES+=("$id"); continue
+        log_error "$rid : extraction impossible"
+        FAILED=$((FAILED + 1)); FAILED_NAMES+=("$rid"); continue
     fi
 
     srcdir="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -n1)"
-    [[ -d "$srcdir" ]] || { FAILED=$((FAILED + 1)); FAILED_NAMES+=("$id"); continue; }
+    [[ -d "$srcdir" ]] || { FAILED=$((FAILED + 1)); FAILED_NAMES+=("$rid"); continue; }
 
     pushd "$srcdir" >/dev/null || { FAILED=$((FAILED + 1)); continue; }
 
     if nova_build >>"$_nova_logfile" 2>&1; then
-        touch "$STAMPS/$id"
-        log_ok "$id"
+        touch "$STAMPS/$rid"
+        log_ok "$rid"
         BUILT=$((BUILT + 1))
     else
-        log_error "$id — échec"
+        log_error "$rid — échec"
         tail -n 30 "$_nova_logfile" >&2
-        FAILED=$((FAILED + 1)); FAILED_NAMES+=("$id")
+        FAILED=$((FAILED + 1)); FAILED_NAMES+=("$rid")
     fi
 
     unset -f nova_build

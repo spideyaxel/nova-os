@@ -17,7 +17,7 @@ Dernière mise à jour : 2026-12-11
 | Design system (4 références) | ✅ écrit | `documentation/02-design-system.md` |
 | Jetons de design | ✅ **vérifiés** | `node tests/check-tokens.mjs` → 12 ratios conformes |
 | Arborescence du dépôt | ✅ créée | 19 dossiers de premier niveau |
-| Manifeste LFS (91 paquets + 9 patches) | ✅ réel | extrait de `linuxfromscratch.org`, MD5 inclus |
+| Manifeste LFS (90 paquets + 9 patches) | ✅ réel | extrait de `linuxfromscratch.org`, MD5 inclus |
 | Pins noyau/firmware | ✅ réels | `raspberrypi/linux@7e257d1`, `firmware@73879f6` (2026-12-10) |
 | Scripts de pipeline (00→90) | ✅ écrits | non exécutés — pas d'hôte Linux |
 | Recettes chapitre 6 | ✅ 17/17 écrites | commandes extraites du livre |
@@ -30,7 +30,7 @@ Dernière mise à jour : 2026-12-11
 1. **Poste de développement** — architecture, RAM, disque, outils : mesurés.
    Conclusion : `AMD64`, sans WSL/GCC → **incapable de compiler NOVA OS**.
 2. **Connectivité des sources** — 5 sources officielles répondent `200`.
-3. **Manifeste** — 91 paquets, 9 patches, 5 sans MD5 upstream (épinglés TOFU).
+3. **Manifeste** — 90 paquets, 9 patches, 5 sans MD5 upstream (épinglés TOFU).
 4. **Jetons de design** — contraste WCAG calculé, 12/12 conformes, thème clair
    et sombre.
 5. **Versions du livre** — `gcc-16.2.0`, `binutils-2.47`, `glibc-2.44`,
@@ -52,7 +52,7 @@ Dernière mise à jour : 2026-12-11
 |---|---|---|
 | 1 | Choisir l'hôte de build (option A/B/C) | **oui, pour tout le reste** |
 | 2 | `make host-check` sur cet hôte | non |
-| 3 | `make sources` (91 + 2 tarballs) | non |
+| 3 | `make sources` (90 + 2 tarballs) | non |
 | 4 | `make disk && make build-user` | non |
 | 5 | `make toolchain` puis `make temp-tools` | non |
 | 6 | Écrire les 79 recettes chapitre 8 | oui pour `make system` |

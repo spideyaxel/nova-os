@@ -136,20 +136,20 @@ done < "$PAT_TSV"
 # ---------------------------------------------------------------------------
 if [[ "$MODE" == "all" ]]; then
     log_step "Sources NOVA (noyau + firmware Raspberry Pi)"
-    while IFS=$'\t' read -r id kind ref url status; do
-        [[ -z "${id:-}" || "$id" == \#* ]] && continue
+    while IFS=$'\t' read -r xid kind ref url status; do
+        [[ -z "${xid:-}" || "$xid" == \#* ]] && continue
         if [[ "$status" != "pinned" ]]; then
-            log_warn "$id — non épinglé (phase ultérieure), ignoré"
+            log_warn "$xid — non épinglé (phase ultérieure), ignoré"
             continue
         fi
         case "$kind" in
             git-tarball)
-                fetch_one "${id}-${ref:0:12}.tar.gz" "$url" "" "$EXTRA_DIR" sha
+                fetch_one "${xid}-${ref:0:12}.tar.gz" "$url" "" "$EXTRA_DIR" sha
                 ;;
             release-tarball)
-                fetch_one "${id}-${ref}.tar.xz" "$url" "" "$EXTRA_DIR" sha
+                fetch_one "${xid}-${ref}.tar.xz" "$url" "" "$EXTRA_DIR" sha
                 ;;
-            *) log_warn "$id — type inconnu : $kind" ;;
+            *) log_warn "$xid — type inconnu : $kind" ;;
         esac
     done < "$EXTRA_TSV"
 fi

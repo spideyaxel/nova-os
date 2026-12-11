@@ -80,8 +80,7 @@ EOF
 fi
 
 enable_unit systemd-networkd.service
-[[ -d /usr/lib/systemd/system/systemd-resolved.service ]] || \
-    enable_unit systemd-resolved.service
+[[ -f /usr/lib/systemd/system/systemd-resolved.service ]] && enable_unit systemd-resolved.service
 
 # ---------------------------------------------------------------------------
 log_step "Horloge et fuseau horaire"
