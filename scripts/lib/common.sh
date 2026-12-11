@@ -128,9 +128,15 @@ nova_download() {
     mkdir -p "$(dirname -- "$dest")"
     for ((i = 1; i <= retries; i++)); do
         log_info "téléchargement ($i/$retries) $(basename -- "$dest")"
-        if curl --fail --location --retry 2 --retry-delay 2 \
-                --connect-timeout 20 --max-time 1800 \
-                --continue-at - --output "$dest.part" "$url" >>"$_nova_logfile" 2>&1; then
+        rm -f "$dest.part"
+        # Téléchargement FRAIS à chaque essai (pas de reprise --continue-at -,
+        # qui échoue si le serveur ne gère pas les plages ou si un .part
+        # incomplet traîne). Un transfert immobile 60 s est abandonné
+        # (--speed-time/--speed-limit) ; max-time 300 borne chaque essai.
+        if curl --fail --location --retry 1 --retry-delay 2 \
+                --connect-timeout 20 --max-time 300 \
+                --speed-time 60 --speed-limit 1024 \
+                --output "$dest.part" "$url" >>"$_nova_logfile" 2>&1; then
             mv -f "$dest.part" "$dest"
             return 0
         fi
