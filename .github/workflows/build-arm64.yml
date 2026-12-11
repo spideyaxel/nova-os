@@ -67,6 +67,11 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      - name: Permissions : rendre tout le dépôt lisible et les scripts exécutables
+        run: |
+          sudo chmod -R a+rX "$GITHUB_WORKSPACE"
+          sudo find "$GITHUB_WORKSPACE" -name '*.sh' -exec chmod +x {} +
+
       - name: Libérer de l'espace disque
         run: sudo -E bash scripts/ci/free-disk-space.sh
 
