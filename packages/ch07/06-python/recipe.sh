@@ -15,9 +15,15 @@ NOVA_TARBALL="Python-3.14.7.tar.xz"
 nova_build() {
 set -e
 
+# --without-ssl : dans le livre, OpenSSL n'existe pas encore au chapitre 7
+# et le module _ssl est simplement ignoré. Sur une image reconstruite par
+# reprises successives, OpenSSL du chapitre 8 est déjà présent, _ssl est
+# alors compilé puis échoue à l'import (undefined symbol: TLSv1_method).
+# On reproduit explicitement la configuration effective du livre.
 ./configure --prefix=/usr \
             --enable-shared \
             --without-ensurepip \
+            --without-ssl \
             --without-static-libpython
 
 make
