@@ -122,14 +122,18 @@ jobs:
       # Nettoyage exceptionnel : le runner d'avant le correctif appelait les
       # recettes comme condition d'un `if`, où bash ignore `set -e`. Des
       # paquets dont une commande avait échoué ont donc reçu un tampon
-      # "réussi" (18-ninja sans python3, 19-pkgconf sans ninja, 65-iproute2
-      # sans pkg-config). Ces tampons sont retirés pour forcer une
-      # reconstruction correcte, une seule fois.
+      # "réussi" (vu : ninja sans python3, pkgconf sans ninja, systemd et
+      # dbus sans meson, shadow sans useradd, iproute2 sans pkg-config,
+      # expect sans python3). Ces tampons sont retirés une seule fois
+      # (marqueur .nova-invalidation-1) pour forcer une reconstruction.
       - name: Invalider les tampons non fiables (ancien runner)
         run: |
-          for s in 18-ninja 19-pkgconf 65-iproute2; do
-            sudo rm -f "/mnt/nova/var/lib/nova/stamps/$s"
-          done
+          if [[ ! -f /mnt/nova/.nova-invalidation-1 ]]; then
+            for s in 16-expect 18-ninja 19-pkgconf 28-shadow 65-iproute2 75-systemd 76-dbus; do
+              sudo rm -f "/mnt/nova/var/lib/nova/stamps/$s"
+            done
+            sudo touch /mnt/nova/.nova-invalidation-1
+          fi
 
       - name: Préparer le compte de build
         run: sudo -E bash scripts/25-setup-build-user.sh
