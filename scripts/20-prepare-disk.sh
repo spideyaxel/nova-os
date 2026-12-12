@@ -76,15 +76,20 @@ do_umount() {
 populate_stage() {
     local src n=0
     mkdir -p "$STAGE"
-    for src in "$NOVA_CACHE"/lfs/*.tar.* "$NOVA_CACHE"/lfs/*.tar "$NOVA_SOURCES"/patches/lfs/*.patch; do
+    # *.zip : sqlite-doc-*.zip (le livre l'extrait pour les pages html).
+    for src in "$NOVA_CACHE"/lfs/*.tar.* "$NOVA_CACHE"/lfs/*.tar "$NOVA_CACHE"/lfs/*.zip "$NOVA_SOURCES"/patches/lfs/*.patch; do
         [[ -f "$src" ]] || continue
         n=$((n + 1))
         [[ -f "$STAGE/$(basename -- "$src")" ]] && continue
         cp -al "$src" "$STAGE/" 2>/dev/null || cp -a "$src" "$STAGE/"
     done
     log_info "sources rassemblées : $n fichier(s) dans $STAGE"
-    if (( n < 90 )); then
-        log_warn "moins de 90 fichiers : lancer 'make sources' avant le build"
+    # Nombre attendu = lignes des deux manifestes (paquets + patches).
+    local expected
+    expected=$(( $(grep -vc '^#' "$NOVA_MANIFEST/lfs-packages.tsv" 2>/dev/null || echo 0) \
+                + $(grep -vc '^#' "$NOVA_MANIFEST/lfs-patches.tsv" 2>/dev/null || echo 0) ))
+    if (( n < expected )); then
+        log_warn "$n/$expected fichiers seulement : lancer 'make sources' avant le build"
     fi
 }
 
