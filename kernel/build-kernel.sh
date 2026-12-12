@@ -51,7 +51,11 @@ case "$NOVA_BOARD" in
         SOC="bcm2712"; DEFCONFIG="bcm2712_defconfig"
         IMAGE_NAME="kernel_2712.img"
         DTB="bcm2712-rpi-5-b.dtb"
-        FIRMWARE="start5.elf"
+        # Le Pi 5 demarre depuis lEEPROM de la carte : il ny a PAS de
+        # start5.elf/fixup5.dat dans le depot firmware officiel (verifie au
+        # commit epingle). Seuls kernel, dtb, config.txt et cmdline.txt
+        # sont necessaires sur la partition de boot.
+        FIRMWARE=""
         ;;
     *) die "NOVA_BOARD invalide : '$NOVA_BOARD' (valeurs : rpi4, rpi5)" ;;
 esac

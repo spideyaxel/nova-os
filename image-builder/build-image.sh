@@ -38,7 +38,7 @@ log_step "Contrôle des prérequis de démarrage"
 
 case "$NOVA_BOARD" in
     rpi4) KERNEL="kernel8.img";        DTB="bcm2711-rpi-4-b.dtb"; FW="start4.elf fixup4.dat" ;;
-    rpi5) KERNEL="kernel_2712.img";    DTB="bcm2712-rpi-5-b.dtb"; FW="start5.elf" ;;
+    rpi5) KERNEL="kernel_2712.img";    DTB="bcm2712-rpi-5-b.dtb"; FW="" ;;
     *) die "NOVA_BOARD invalide : $NOVA_BOARD" ;;
 esac
 
