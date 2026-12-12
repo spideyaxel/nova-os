@@ -25,5 +25,10 @@ make
 # Des modules optionnels (ssl, ...) ne peuvent pas être construits ici :
 # leurs dépendances n'existent pas encore. C'est normal, seul l'échec de
 # make au niveau racine compte.
-make install
+#
+# install en SÉRIE (-j1) : avec -j, l'installation des modules partagés
+# peut démarrer avant la fin de leur édition de liens et échouer sur un
+# fichier encore absent (observé : Modules/_ssl...so introuvable,
+# sharedinstall Error 1).
+make -j1 install
 }

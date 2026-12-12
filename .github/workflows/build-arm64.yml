@@ -217,6 +217,17 @@ jobs:
           sudo -E bash scripts/50-enter-chroot.sh --umount || true
           sudo -E bash scripts/20-prepare-disk.sh --umount || true
 
+      # En cas d'échec d'une étape de build : noyau (OOM ?), mémoire, disque.
+      - name: Diagnostic en cas d'échec
+        if: failure()
+        run: |
+          echo '=== dmesg (fin) ==='
+          sudo dmesg | tail -n 80 || true
+          echo '=== memoire ==='
+          free -m
+          echo '=== disque ==='
+          df -h /
+
       - name: Rendre output/ lisible au runner
         if: always()
         run: sudo chown -R "$(id -un):$(id -gn)" output || true
