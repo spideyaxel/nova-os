@@ -148,27 +148,41 @@ if [[ -f "$IMG" && "$ACTION" != "reset" ]]; then
     [[ -b "${LOOP}p2" ]] || die "partition 2 introuvable (${LOOP}p2)"
 
     # Agrandissement à la demande : une image de 6 Gio déborde au chapitre 8
-    # ("No space left on device" pendant l'installation de GCC). Si la taille
-    # demandée est supérieure à la taille actuelle, on étend le fichier, la
-    # partition 2, puis le système de fichiers ext4. Aucune donnée n'est perdue :
-    # les tampons des chapitres déjà construits restent valides.
-    cur_bytes="$(stat -c %s "$IMG")"
+    # ("No space left on device" pendant l'installation de GCC). Si la
+    # partition 2 est plus petite que l'image, on étend le fichier si besoin,
+    # puis la partition, puis ext4. Aucune donnée n'est perdue : les tampons
+    # des chapitres déjà construits restent valides. La condition porte sur la
+    # PARTITION (pas sur le fichier) : une exécution interrompue après
+    # truncate mais avant resizepart doit pouvoir reprendre.
+    p2_bytes="$(blockdev --getsize64 "${LOOP}p2" 2>/dev/null || echo 0)"
+    img_bytes="$(stat -c %s "$IMG")"
     want_bytes=$(( NOVA_DISK_SIZE_GB * 1024 * 1024 * 1024 ))
-    if (( want_bytes > cur_bytes )); then
-        log_step "Agrandissement de l'image : $(( cur_bytes / 1024 / 1024 / 1024 )) Gio -> ${NOVA_DISK_SIZE_GB} Gio"
-        # libérer les partitions si elles sont déjà montées
+    if (( want_bytes > img_bytes )); then
+        log_step "Agrandissement du fichier image : $(( img_bytes / 1024 / 1024 / 1024 )) Gio -> ${NOVA_DISK_SIZE_GB} Gio"
         mountpoint -q "$LFS" && umount "$LFS" || true
         mountpoint -q "$BOOT_MNT" && umount "$BOOT_MNT" || true
         truncate -s "${NOVA_DISK_SIZE_GB}G" "$IMG" || die "truncate (agrandissement) impossible"
         losetup -c "$LOOP" 2>/dev/null || true
-        # la table GPT indique la fin de la partition 2 : l'étendre à 100 %
-        parted -s "$LOOP" unit s print >/dev/null 2>&1 || true
-        parted -s "$LOOP" resizepart 2 100% || die "resizepart 2 impossible"
+        img_bytes="$want_bytes"
+    fi
+    if (( img_bytes > p2_bytes + 16*1024*1024 )); then
+        log_step "Agrandissement de la partition racine : $(( p2_bytes / 1024 / 1024 / 1024 )) Gio -> ~$(( img_bytes / 1024 / 1024 / 1024 )) Gio"
+        mountpoint -q "$LFS" && umount "$LFS" || true
+        mountpoint -q "$BOOT_MNT" && umount "$BOOT_MNT" || true
+        # Le GPT de secours est resté à l'ancienne fin du disque après le
+        # truncate : sans sgdisk -e, parted refuse de redimensionner.
+        if command -v sgdisk >/dev/null 2>&1; then
+            sgdisk -e "$LOOP" >>"$_nova_logfile" 2>&1 || log_warn "sgdisk -e a échoué (GPT secondaire)"
+        fi
+        if ! parted -s "$LOOP" resizepart 2 100% >>"$_nova_logfile" 2>&1; then
+            tail -n 5 "$_nova_logfile" >&2
+            die "resizepart 2 impossible"
+        fi
         partx -u "$LOOP" 2>/dev/null || partprobe "$LOOP" 2>/dev/null || true
         for _ in {1..20}; do [[ -b "${LOOP}p2" ]] && break; sleep 0.25; done
-        e2fsck -f -y "${LOOP}p2" >/dev/null 2>&1 || true
-        resize2fs "${LOOP}p2" || die "resize2fs impossible"
-        log_ok "image agrandie à ${NOVA_DISK_SIZE_GB} Gio"
+        e2fsck -f -y "${LOOP}p2" >>"$_nova_logfile" 2>&1 || true
+        resize2fs "${LOOP}p2" >>"$_nova_logfile" 2>&1 || die "resize2fs impossible"
+        log_ok "partition racine agrandie"
     fi
 
     mkdir -p "$LFS" "$BOOT_MNT"
