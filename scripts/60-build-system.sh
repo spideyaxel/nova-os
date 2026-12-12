@@ -128,7 +128,14 @@ for e in "${ENTRIES[@]}"; do
 
     pushd "$srcdir" >/dev/null || { FAILED=$((FAILED + 1)); continue; }
 
-    if nova_build >>"$_nova_logfile" 2>&1; then
+    # ATTENTION : ne JAMAIS appeler nova_build comme condition d'un if, avec
+    # '||' ou '&&'. Bash ignore set -e dans la fonction entière quand l'appel
+    # est testé, et un échec intermédiaire (make install incomplet) serait
+    # tamponné comme réussi. Le sous-shell isole le build ; son code retour
+    # est lu juste après, sans construction conditionnelle.
+    ( nova_build ) >>"$_nova_logfile" 2>&1
+    nova_rc=$?
+    if [[ $nova_rc -eq 0 ]]; then
         touch "$STAMPS/$rid"
         log_ok "$rid"
         BUILT=$((BUILT + 1))

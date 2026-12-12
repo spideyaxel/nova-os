@@ -119,6 +119,18 @@ jobs:
       - name: Préparer le disque cible
         run: sudo -E bash scripts/20-prepare-disk.sh
 
+      # Nettoyage exceptionnel : le runner d'avant le correctif appelait les
+      # recettes comme condition d'un `if`, où bash ignore `set -e`. Des
+      # paquets dont une commande avait échoué ont donc reçu un tampon
+      # "réussi" (18-ninja sans python3, 19-pkgconf sans ninja, 65-iproute2
+      # sans pkg-config). Ces tampons sont retirés pour forcer une
+      # reconstruction correcte, une seule fois.
+      - name: Invalider les tampons non fiables (ancien runner)
+        run: |
+          for s in 18-ninja 19-pkgconf 65-iproute2; do
+            sudo rm -f "/mnt/nova/var/lib/nova/stamps/$s"
+          done
+
       - name: Préparer le compte de build
         run: sudo -E bash scripts/25-setup-build-user.sh
 

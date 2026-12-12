@@ -1,12 +1,16 @@
-# NOVA OS — ordre de construction du chapitre 7
+# NOVA OS - ordre de construction du chapitre 7
 # (LFS arm64-13.1-systemd : « Entering Chroot and Building Additional
 #  Temporary Tools »)
 #
-# Ces paquets sont construits DANS le chroot, à partir du compilateur
-# natif installé par le chapitre 6 (gcc-pass2 dans /usr/bin).
-# Les étapes purement système (création des répertoires, /etc/passwd,
+# Ces paquets sont construits DANS le chroot, a partir du compilateur
+# natif installe par le chapitre 6 (gcc-pass2 dans /usr/bin).
+# Les etapes purement systeme (creation des repertoires, /etc/passwd,
 # /etc/group, nettoyage) sont dans scripts/45-chapter7.sh : ce ne sont pas
 # des paquets, elles n'ont donc pas de recette.
+#
+# Python figure ici (et pas seulement au chapitre 8) : Ninja, Pkgconf et
+# Meson du chapitre 8 sont des scripts Python et sont construits AVANT
+# l'installation « complete » de Python.
 #
 # format : NN<TAB>slug<TAB>paquet
 01	gettext	gettext
@@ -14,5 +18,6 @@
 03	perl	perl
 04	zlib	zlib
 05	mpdecimal	mpdecimal
-06	texinfo	texinfo
-07	util-linux	util-linux
+06	python	python
+07	texinfo	texinfo
+08	util-linux	util-linux

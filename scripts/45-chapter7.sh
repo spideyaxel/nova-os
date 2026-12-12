@@ -215,12 +215,16 @@ for e in "${ENTRIES[@]}"; do
 
     pushd "$srcdir" >/dev/null || { FAILED=$((FAILED + 1)); continue; }
 
-    if nova_build >>"$_nova_logfile" 2>&1; then
+    # Jamais nova_build en condition d'un if (bash y ignore set -e et un
+    # échec intermédiaire serait tamponné comme réussi).
+    ( nova_build ) >>"$_nova_logfile" 2>&1
+    nova_rc=$?
+    if [[ $nova_rc -eq 0 ]]; then
         touch "$STAMPS/$rid"
         log_ok "$rid"
         BUILT=$((BUILT + 1))
     else
-        log_error "$rid — échec"
+        log_error "$rid - échec"
         tail -n 30 "$_nova_logfile" >&2
         FAILED=$((FAILED + 1)); FAILED_NAMES+=("$rid")
     fi

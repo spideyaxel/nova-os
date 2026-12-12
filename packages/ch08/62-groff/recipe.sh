@@ -15,7 +15,7 @@ NOVA_TARBALL="groff-1.24.1.tar.gz"
 
 nova_build() {
 set -e
-PAGE=<paper_size> ./configure --prefix=/usr
+PAGE=A4 ./configure --prefix=/usr
 make -j1
 if [ "${NOVA_RUN_TESTS:-0}" = "1" ]; then
 make check

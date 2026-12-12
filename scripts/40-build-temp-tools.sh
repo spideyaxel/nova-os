@@ -103,12 +103,16 @@ for dir in "$RECIPES"/*/; do
     topdir="$(pwd)"
     cd "$srcdir" || { log_error "$name : cd impossible"; FAILED=$((FAILED + 1)); continue; }
 
-    if nova_build >>"$_nova_logfile" 2>&1; then
+    # Jamais nova_build en condition d'un if (bash y ignore set -e et un
+    # échec intermédiaire serait tamponné comme réussi).
+    ( nova_build ) >>"$_nova_logfile" 2>&1
+    nova_rc=$?
+    if [[ $nova_rc -eq 0 ]]; then
         touch "$STAMPS/$name"
         log_ok "$name"
         BUILT=$((BUILT + 1))
     else
-        log_error "$name — échec"
+        log_error "$name - échec"
         tail -n 25 "$_nova_logfile" >&2
         FAILED=$((FAILED + 1))
     fi
