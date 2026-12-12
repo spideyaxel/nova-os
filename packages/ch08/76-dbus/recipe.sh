@@ -23,6 +23,10 @@ ninja
 if [ "${NOVA_RUN_TESTS:-0}" = "1" ]; then
 ninja test
 fi
+# Idempotent : une exécution interrompue a pu laisser /var/lib/dbus comme
+# lien symbolique (posé par la dernière commande du livre) ; meson install
+# veut y créer un répertoire et échoue sinon.
+rm -rf /var/lib/dbus
 ninja install
 ln -sfv /etc/machine-id /var/lib/dbus
 }
