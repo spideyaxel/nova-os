@@ -4,7 +4,7 @@
 # extraites fraîches dans $LFS/sources/.nova-work/<srcdir>.
 NOVA_NAME="gzip"
 NOVA_VERSION="1.14"
-NOVA_TARBALL="gzip-1.14.tar.gz"
+NOVA_TARBALL="gzip-1.14.tar.xz"
 
 nova_build() {
     ./configure --prefix=/usr --host="$LFS_TGT"

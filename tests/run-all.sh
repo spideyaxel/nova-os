@@ -58,6 +58,23 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Chaque recette déclare NOVA_TARBALL : ce nom doit exister dans le manifeste,
+# sinon le build échoue seulement après des heures de compilation
+# ("source absente"). Le cas réel : gzip-1.14.tar.gz au lieu de .tar.xz.
+printf '\n4b. Sources des recettes vs manifeste\n'
+missing=0
+for r in packages/ch0*/*/recipe.sh; do
+    [[ -f "$r" ]] || continue
+    tb="$(sed -nE 's/^NOVA_TARBALL="([^"]+)"/\1/p' "$r" | head -n1)"
+    [[ -n "$tb" ]] || continue
+    if ! grep -q "^${tb}"$'\t' sources/manifest/lfs-packages.tsv; then
+        bad "$(basename -- "$(dirname -- "$r")") : $tb absent du manifeste"
+        missing=$((missing + 1))
+    fi
+done
+(( missing == 0 )) && ok "tous les NOVA_TARBALL existent dans le manifeste"
+
+# ---------------------------------------------------------------------------
 printf '\n5. Jetons de design\n'
 if command -v node >/dev/null 2>&1; then
     if node tests/check-tokens.mjs; then ok "jetons conformes (contraste WCAG)"; else bad "jetons non conformes"; fi
