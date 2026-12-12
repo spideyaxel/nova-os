@@ -255,7 +255,22 @@ if stamped libstdcxx; then
     log_info "libstdc++ : déjà construite"
 else
     log_step "5.6 Libstdc++ de GCC-16.2.0"
+    # La source gcc a pu ne pas être extraite dans cette exécution si
+    # gcc-pass1 est déjà tamponné (le répertoire de travail /sources est
+    # recréé à chaque run). On l'extrait à la demande, avec les mêmes
+    # préparations que 5.3 (mpfr/gmp/mpc + correctif aarch64), mais
+    # seulement si elles manquent encore.
+    [[ -d "$SRC/gcc-16.2.0" ]] || unpack gcc-16.2.0.tar.xz gcc-16.2.0
     cd "$SRC/gcc-16.2.0" || die "cd gcc (libstdc++)"
+    if [[ ! -d mpfr ]]; then
+        tar -xf ../mpfr-4.2.2.tar.xz && mv -v mpfr-4.2.2 mpfr || die "mpfr"
+        tar -xf ../gmp-6.3.0.tar.xz  && mv -v gmp-6.3.0 gmp   || die "gmp"
+        tar -xf ../mpc-1.4.1.tar.xz  && mv -v mpc-1.4.1 mpc   || die "mpc"
+    fi
+    if [[ ! -e gcc/config/aarch64/t-aarch64-linux.orig ]]; then
+        sed -e '/lp64=/s/lib64/lib/' -i.orig gcc/config/aarch64/t-aarch64-linux \
+            || die "sed aarch64-linux"
+    fi
     rm -rf build && mkdir -p build && cd build || die "cd build"
 
     ../libstdc++-v3/configure \
