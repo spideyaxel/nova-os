@@ -25,7 +25,11 @@ if [ "${NOVA_RUN_TESTS:-0}" = "1" ]; then
 ninja test
 fi
 ninja install
-mv /usr/share/doc/pkgconf{,-3.0.5}
-ln -sv pkgconf   /usr/bin/pkg-config
-ln -sv pkgconf.1 /usr/share/man/man1/pkg-config.1
+# Idempotent : une reprise peut réinstaller par-dessus un état partiel
+# (lien orphelin /usr/bin/pkg-config laissé par une exécution échouée).
+if [[ -d /usr/share/doc/pkgconf ]]; then
+    mv /usr/share/doc/pkgconf{,-3.0.5}
+fi
+ln -sfv pkgconf   /usr/bin/pkg-config
+ln -sfv pkgconf.1 /usr/share/man/man1/pkg-config.1
 }
