@@ -128,12 +128,13 @@ for e in "${ENTRIES[@]}"; do
 
     pushd "$srcdir" >/dev/null || { FAILED=$((FAILED + 1)); continue; }
 
-    # ATTENTION : ne JAMAIS appeler nova_build comme condition d'un if, avec
-    # '||' ou '&&'. Bash ignore set -e dans la fonction entière quand l'appel
-    # est testé, et un échec intermédiaire (make install incomplet) serait
-    # tamponné comme réussi. Le sous-shell isole le build ; son code retour
-    # est lu juste après, sans construction conditionnelle.
-    ( nova_build ) >>"$_nova_logfile" 2>&1
+    # La recette tourne dans un PROCESSUS bash -e dédié (pas une fonction du
+    # script parent) : impossible que set -e soit neutralisé par un contexte
+    # conditionnel, et un échec ne peut pas tuer le runner. L'espace disque
+    # est journalisé avant chaque paquet (débogage ENOSPC).
+    df -h / | tail -n1 >>"$_nova_logfile"
+    printf 'set -e\ncd "$1" || exit 1\nsource "$2"\nnova_build\n' > "$WORK/.build.sh"
+    bash "$WORK/.build.sh" "$srcdir" "$recipe" >>"$_nova_logfile" 2>&1
     nova_rc=$?
     if [[ $nova_rc -eq 0 ]]; then
         touch "$STAMPS/$rid"

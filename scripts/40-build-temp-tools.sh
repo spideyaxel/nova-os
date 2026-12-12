@@ -103,9 +103,10 @@ for dir in "$RECIPES"/*/; do
     topdir="$(pwd)"
     cd "$srcdir" || { log_error "$name : cd impossible"; FAILED=$((FAILED + 1)); continue; }
 
-    # Jamais nova_build en condition d'un if (bash y ignore set -e et un
-    # échec intermédiaire serait tamponné comme réussi).
-    ( nova_build ) >>"$_nova_logfile" 2>&1
+    # Processus bash -e dédié : set -e garanti, échec isolé du runner.
+    df -h "$LFS" | tail -n1 >>"$_nova_logfile"
+    printf 'set -e\ncd "$1" || exit 1\nsource "$2"\nnova_build\n' > "$WORK/.build.sh"
+    bash "$WORK/.build.sh" "$srcdir" "$recipe" >>"$_nova_logfile" 2>&1
     nova_rc=$?
     if [[ $nova_rc -eq 0 ]]; then
         touch "$STAMPS/$name"
