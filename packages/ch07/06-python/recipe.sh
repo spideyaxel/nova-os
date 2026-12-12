@@ -15,26 +15,22 @@ NOVA_TARBALL="Python-3.14.7.tar.xz"
 nova_build() {
 set -e
 
-# --without-ssl : dans le livre, OpenSSL n'existe pas encore au chapitre 7
-# et le module _ssl est simplement ignoré. Sur une image reconstruite par
-# reprises successives, OpenSSL du chapitre 8 est déjà présent, _ssl est
-# alors compilé puis échoue à l'import (undefined symbol: TLSv1_method).
-# On reproduit explicitement la configuration effective du livre.
 ./configure --prefix=/usr \
             --enable-shared \
             --without-ensurepip \
-            --without-ssl \
             --without-static-libpython
+
+# Dans le livre, OpenSSL n'existe pas encore au chapitre 7 : le module _ssl
+# n'est même pas proposé. Sur une image reprise, OpenSSL du chapitre 8 est
+# déjà présent ; _ssl est alors compilé mais échoue à l'import
+# (undefined symbol: TLSv1_method) et casse `make install` (sharedinstall).
+# On retire _ssl de la liste des modules : c'est exactement la configuration
+# effective du livre pour ce Python temporaire (il ne fait ni pip ni réseau).
+sed -i '/^_ssl /d' Modules/Setup.stdlib
 
 make
 
-# Des modules optionnels (ssl, ...) ne peuvent pas être construits ici :
-# leurs dépendances n'existent pas encore. C'est normal, seul l'échec de
-# make au niveau racine compte.
-#
 # install en SÉRIE (-j1) : avec -j, l'installation des modules partagés
-# peut démarrer avant la fin de leur édition de liens et échouer sur un
-# fichier encore absent (observé : Modules/_ssl...so introuvable,
-# sharedinstall Error 1).
+# peut démarrer avant la fin de leur édition de liens.
 make -j1 install
 }
