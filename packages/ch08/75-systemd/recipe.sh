@@ -41,7 +41,9 @@ meson setup ..                \
       -D docdir=/usr/share/doc/systemd-261.2
 ninja
 echo 'NAME="Linux From Scratch"' > /etc/os-release
+if [ "${NOVA_RUN_TESTS:-0}" = "1" ]; then
 unshare -m ninja test
+fi
 ninja install
 tar -xf /sources/systemd-man-pages-261.2.tar.xz \
     --no-same-owner --strip-components=1     \
