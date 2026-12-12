@@ -20,7 +20,12 @@ nova_log_init
 LFS="${LFS:-/mnt/nova}"
 export LFS
 SRC="$LFS/sources"
-STAMPS="$LFS/tools/.nova-stamps"
+# Tampons HORS de /tools (voir 30-build-toolchain.sh).
+STAMPS="$LFS/var/lib/nova/stamps/temporary"
+mkdir -p "$STAMPS"
+if [[ -d "$LFS/tools/.nova-stamps" ]]; then
+    cp -an "$LFS/tools/.nova-stamps/." "$STAMPS/" 2>/dev/null || true
+fi
 RECIPES="$NOVA_ROOT/packages/ch06"
 
 FORCE=0

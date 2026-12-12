@@ -22,7 +22,15 @@ nova_log_init
 LFS="${LFS:-/mnt/nova}"
 export LFS
 SRC="$LFS/sources"
-STAMPS="$LFS/tools/.nova-stamps"
+# Tampons HORS de /tools : 90-finalize.sh supprime /tools sur limage
+# finale ; si les tampons y vivaient, une reprise aurait reconstruit toute
+# la toolchain (et echoue : /usr appartient alors a root).
+STAMPS="$LFS/var/lib/nova/stamps/temporary"
+mkdir -p "$STAMPS"
+# migration des tampons de lancien emplacement
+if [[ -d "$LFS/tools/.nova-stamps" ]]; then
+    cp -an "$LFS/tools/.nova-stamps/." "$STAMPS/" 2>/dev/null || true
+fi
 
 FORCE=0
 [[ "${1:-}" == "--force" ]] && FORCE=1

@@ -55,7 +55,10 @@ fi
 
 log_step "Transfert de propriété"
 
-chown -v lfs "$LFS"/{usr{,/*},var,etc,tools} 2>/dev/null | tail -n1 || true
+# -R : les sous-répertoires créés par root dans le chroot (par ex.
+# /usr/include/asm installe par glibc) resteraient sinon root-owned, et le
+# chapitre 5 (compte lfs) echouerait en "Permission denied" a la reprise.
+chown -R lfs "$LFS"/{usr,var,etc,tools} 2>/dev/null | tail -n1 || true
 # /boot/firmware est une partition FAT : elle ne porte pas de propriétaire
 # UNIX. On ne tente pas de chown dessus (échouerait sous pipefail + set -e).
 # Les fichiers que NOVA y dépose sont installés en root, c'est sans objet.
