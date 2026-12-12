@@ -146,6 +146,31 @@ if [[ -f "$IMG" && "$ACTION" != "reset" ]]; then
     for _ in {1..20}; do [[ -b "${LOOP}p1" && -b "${LOOP}p2" ]] && break; sleep 0.25; done
     [[ -b "${LOOP}p1" ]] || die "partition 1 introuvable (${LOOP}p1)"
     [[ -b "${LOOP}p2" ]] || die "partition 2 introuvable (${LOOP}p2)"
+
+    # Agrandissement à la demande : une image de 6 Gio déborde au chapitre 8
+    # ("No space left on device" pendant l'installation de GCC). Si la taille
+    # demandée est supérieure à la taille actuelle, on étend le fichier, la
+    # partition 2, puis le système de fichiers ext4. Aucune donnée n'est perdue :
+    # les tampons des chapitres déjà construits restent valides.
+    cur_bytes="$(stat -c %s "$IMG")"
+    want_bytes=$(( NOVA_DISK_SIZE_GB * 1024 * 1024 * 1024 ))
+    if (( want_bytes > cur_bytes )); then
+        log_step "Agrandissement de l'image : $(( cur_bytes / 1024 / 1024 / 1024 )) Gio -> ${NOVA_DISK_SIZE_GB} Gio"
+        # libérer les partitions si elles sont déjà montées
+        mountpoint -q "$LFS" && umount "$LFS" || true
+        mountpoint -q "$BOOT_MNT" && umount "$BOOT_MNT" || true
+        truncate -s "${NOVA_DISK_SIZE_GB}G" "$IMG" || die "truncate (agrandissement) impossible"
+        losetup -c "$LOOP" 2>/dev/null || true
+        # la table GPT indique la fin de la partition 2 : l'étendre à 100 %
+        parted -s "$LOOP" unit s print >/dev/null 2>&1 || true
+        parted -s "$LOOP" resizepart 2 100% || die "resizepart 2 impossible"
+        partx -u "$LOOP" 2>/dev/null || partprobe "$LOOP" 2>/dev/null || true
+        for _ in {1..20}; do [[ -b "${LOOP}p2" ]] && break; sleep 0.25; done
+        e2fsck -f -y "${LOOP}p2" >/dev/null 2>&1 || true
+        resize2fs "${LOOP}p2" || die "resize2fs impossible"
+        log_ok "image agrandie à ${NOVA_DISK_SIZE_GB} Gio"
+    fi
+
     mkdir -p "$LFS" "$BOOT_MNT"
     mountpoint -q "$LFS"         || mount "${LOOP}p2" "$LFS" || die "montage root impossible"
     mountpoint -q "$BOOT_MNT"    || mount "${LOOP}p1" "$BOOT_MNT" || die "montage boot impossible"
@@ -153,6 +178,7 @@ if [[ -f "$IMG" && "$ACTION" != "reset" ]]; then
     write_env
     log_ok "image ré-attachée"
     log_info "root PARTUUID : $(blkid -s PARTUUID -o value "${LOOP}p2")"
+    log_info "espace disponible : $(df -h "$LFS" | tail -n1 | awk '{print $4}')"
     exit 0
 fi
 

@@ -29,7 +29,7 @@ on:
       disk_gb:
         description: "Taille du rootfs (Gio)"
         type: string
-        default: "6"
+        default: "12"
       run_tests:
         description: "Exécuter les suites de tests des paquets (très long)"
         type: choice

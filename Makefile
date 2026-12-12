@@ -17,7 +17,7 @@ NOVA_ROOT     ?= $(CURDIR)
 export NOVA_ROOT
 export LFS            ?= /mnt/nova
 export NOVA_BOARD     ?= rpi5
-export NOVA_DISK_SIZE_GB ?= 8
+export NOVA_DISK_SIZE_GB ?= 12
 export NOVA_BUILD_ROOT ?= /srv/nova-build
 
 PYTHON ?= python3
