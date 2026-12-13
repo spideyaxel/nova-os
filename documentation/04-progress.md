@@ -143,6 +143,13 @@ Dernière mise à jour : 2026-12-11
   - **vérifié localement** : `.img.xz` 2 221 663 552 octets, sha256
     `f7657b58…` = manifeste ; décompression complète en flux, sha256 de
     l'image = `cfff58c8…` = manifeste (les deux MATCH)
+  - **réserve** : ce run est une reprise sur image cache. Chapitre 6 :
+    1 construit (ncurses), 16 ignorés ; chapitre 8 : **0 construit,
+    80 ignorés** (tampons hérités des runs précédents) ; chapitre 9/11 en
+    quelques secondes. Le noyau est bien compilé par ce run, mais le rootfs
+    vient d'un empilement de builds antérieurs, pas d'une reconstruction
+    complète vérifiée. Une reconstruction propre (cache vidé) reste à faire
+    avant de considérer l'image comme reproductible.
 
 ### Pas encore vérifié
 - Image `.img` produite par CI mais **non testée sur matériel réel**.
