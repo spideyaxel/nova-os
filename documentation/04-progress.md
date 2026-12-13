@@ -131,7 +131,15 @@ Dernière mise à jour : 2026-12-11
 - `bash -n` : 114 scripts, 0 erreur.
 - shellcheck local (0.10.0) `-S warning` : 0 problème (hors exclusions listées).
 - CI `.github/workflows/ci.yml` : succès.
-- **Build ARM64 complet : en cours** (run build-arm64, carte rpi5, image 6 Gio).
+- **Build ARM64 complet : RÉUSSI par le run CI build-arm64 #32**
+  (`ubuntu-24.04-arm`, carte rpi5, rootfs 12 Gio) :
+  - chapitres 5, 6, 7, 8, 9, 11, noyau Raspberry Pi et assemblage d'image
+  - image brute 13 Gio, 2 partitions (1: FAT32 NOVA_BOOT, 2: ext4 NOVA_ROOT)
+  - `NOVA-OS-rpi5.img.xz` : 2,1 Gio
+  - sha256 de `NOVA-OS-rpi5.img` :
+    `cfff58c8d13551d3738e5001b51c540db069117fabd49123312fc1ddf77c4a29`
+  - artifact GitHub : `NOVA-OS-rpi5` (2,2 Go annoncés par l'API)
+  - cmdline : `root=PARTUUID=afc6dcd8-0fd8-4040-a39b-4849f097aa6f`
 
 ### Pas encore vérifié
 - Image `.img` produite par CI mais **non testée sur matériel réel**.
