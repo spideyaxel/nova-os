@@ -10,10 +10,10 @@ environnement de bureau **NOVA Desktop** (Qt 6 / QML sur labwc + Wayland).
 - **Desktop** : NOVA Desktop (Qt 6 / QML), compositeur labwc, Wayland
 - **Paquets** : NOVA Package Manager (`nova-pkg`) — phase ultérieure
 
-> État actuel : **Phase 0/1 — infrastructure**. Aucune compilation n'a encore été
-> exécutée sur ce poste (voir `documentation/00-host-analysis.md`). Les scripts
-> sont réels et exécutables ; ils doivent tourner sur un hôte de build Linux
-> **aarch64**, pas sur Windows.
+> État actuel : **image construite par CI** - le run `build-arm64` #32 sur
+> `ubuntu-24.04-arm` a produit `NOVA-OS-rpi5.img` (13 Gio) et son `.img.xz`
+> (2,1 Gio), sha256 `cfff58c8…`. Elle n'a pas encore été testée sur un
+> Raspberry Pi réel (voir `documentation/04-progress.md`).
 
 ---
 
