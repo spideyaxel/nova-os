@@ -44,7 +44,9 @@ case "$NOVA_BOARD" in
     rpi4)
         SOC="bcm2711"; DEFCONFIG="bcm2711_defconfig"
         IMAGE_NAME="kernel8.img"
-        DTB="bcm2711-rpi-4-b.dtb"
+        # BCM2711 = Pi 4B, Pi 400 et CM4 : les trois DTB sont installés et
+        # le firmware choisit celui du modèle (config.txt ne force rien).
+        DTB="bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb bcm2711-rpi-cm4.dtb"
         FIRMWARE="start4.elf fixup4.dat"
         ;;
     rpi5)
@@ -138,9 +140,11 @@ make -s ARCH=arm64 INSTALL_MOD_PATH="$LFS" modules_install >>"$_nova_logfile" 2>
 
 # Device trees + overlays : le firmware en a besoin au boot
 if [[ -d arch/arm64/boot/dts/broadcom ]]; then
-    install -Dm644 "arch/arm64/boot/dts/broadcom/$DTB" "$BOOTDIR/$DTB" \
-        || die "dtb $DTB introuvable"
-    log_ok "device tree installé : $DTB"
+    for d in $DTB; do
+        install -Dm644 "arch/arm64/boot/dts/broadcom/$d" "$BOOTDIR/$d" \
+            || die "dtb $d introuvable"
+        log_ok "device tree installé : $d"
+    done
 fi
 
 DTSDIR="arch/arm64/boot/dts/overlays"

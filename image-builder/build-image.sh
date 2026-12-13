@@ -37,13 +37,17 @@ mountpoint -q "$LFS" || die "$LFS n'est pas monté (scripts/20-prepare-disk.sh)"
 log_step "Contrôle des prérequis de démarrage"
 
 case "$NOVA_BOARD" in
-    rpi4) KERNEL="kernel8.img";        DTB="bcm2711-rpi-4-b.dtb"; FW="start4.elf fixup4.dat" ;;
+    rpi4) KERNEL="kernel8.img"
+          # Pi 4B et Pi 400 : les deux DTB doivent être présents (le firmware
+          # choisit selon le modèle, config.txt ne force pas device_tree).
+          DTB="bcm2711-rpi-4-b.dtb bcm2711-rpi-400.dtb"
+          FW="start4.elf fixup4.dat" ;;
     rpi5) KERNEL="kernel_2712.img";    DTB="bcm2712-rpi-5-b.dtb"; FW="" ;;
     *) die "NOVA_BOARD invalide : $NOVA_BOARD" ;;
 esac
 
 missing=0
-for f in "$KERNEL" "$DTB" $FW; do
+for f in "$KERNEL" $DTB $FW; do
     if [[ -f "$BOOTDIR/$f" ]]; then
         log_ok "$f"
     else

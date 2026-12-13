@@ -8,9 +8,13 @@
 arm_64bit=1
 arm_boost=1
 
-# --- noyau et device tree (noms explicites, pas de défaut implicite)
+# --- noyau et device tree
 kernel=kernel8.img
-device_tree=bcm2711-rpi-4-b.dtb
+# device_tree volontairement NON forcé : les DTB du Pi 4B, du Pi 400 et du
+# CM4 sont tous installés sur la partition de démarrage, et le firmware
+# BCM2711 charge celui du modèle détecté. Forcer bcm2711-rpi-4-b.dtb ici
+# donnerait un Pi 400 mal décrit (GPIO, Ethernet, alimentation).
+# Pi 5 : voir config.txt.rpi5.
 
 # --- affichage
 disable_overscan=1

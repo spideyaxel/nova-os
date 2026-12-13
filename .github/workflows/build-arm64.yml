@@ -115,6 +115,23 @@ jobs:
           restore-keys: |
             nova-img-${{ inputs.board }}-${{ inputs.stage }}-
             nova-img-${{ inputs.board }}-
+            nova-img-
+
+      # Le rootfs (aarch64, systemd) ne dépend PAS de la carte : seule la
+      # partition de démarrage l'est (noyau, DTB, firmware, config.txt,
+      # cmdline), et elle est entièrement réécrite par les étapes noyau +
+      # image. Réutiliser l'image d'une autre carte évite de recompiler
+      # plusieurs heures de toolchain et de chapitre 8 pour rien.
+      - name: Réutiliser l'image d'une autre carte si présente
+        run: |
+          if [[ ! -f "output/NOVA-OS-${NOVA_BOARD}.img" ]]; then
+            for src in output/NOVA-OS-*.img; do
+              [[ -f "$src" ]] || continue
+              mv "$src" "output/NOVA-OS-${NOVA_BOARD}.img"
+              echo "image réutilisée : $src -> NOVA-OS-${NOVA_BOARD}.img"
+              break
+            done
+          fi
 
       - name: Préparer le disque cible
         run: sudo -E bash scripts/20-prepare-disk.sh
