@@ -151,6 +151,24 @@ Dernière mise à jour : 2026-12-11
     complète vérifiée. Une reconstruction propre (cache vidé) reste à faire
     avant de considérer l'image comme reproductible.
 
+## 2026-12-13 (soir) — image BCM2711 pour Pi 400
+
+- Support Pi 400 : le Pi 400 est un BCM2711 (comme le Pi 4B). Le firmware
+  BCM2711 choisit maintenant son DTB parmi `bcm2711-rpi-4-b.dtb`,
+  `bcm2711-rpi-400.dtb` et `bcm2711-rpi-cm4.dtb` (`config.txt` rpi4 sans
+  `device_tree` forcé, couche `[pi400]` existante).
+- Run CI `build-arm64` `rpi4` / stage `image` : **SUCCÈS**
+  (`restore_board=rpi5` : rootfs finalisé repris du cache, noyau BCM2711
+  recompilé, image réassemblée ; aucune étape 5→11 rejouée).
+- `NOVA-OS-rpi4.img.xz` : 2 237 982 392 octets, sha256
+  `4d92df2a7f6c3641cfbe2c435455fc4fd814d03d07405fb831084900bb007575`
+  (conforme au manifeste ; CRC xz vérifié à la décompression).
+- Partition boot inspectée : `kernel8.img`, DTB 4B/400/CM4, `start4.elf`,
+  `fixup4.dat`, overlays, `config.txt` sans `device_tree`, cmdline
+  `root=PARTUUID=afc6dcd8-0fd8-4040-a39b-4849f097aa6f`.
+- Même réserve que pour rpi5 : rootfs issu du cache (chapitre 8 non
+  reconstruit), **pas encore démarré sur matériel réel**.
+
 ### Pas encore vérifié
 - Image `.img` produite par CI mais **non testée sur matériel réel**.
 - `nova-pkg`, NOVA Desktop Qt/QML, apps, branding runtime : phases suivantes.
