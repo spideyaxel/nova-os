@@ -111,8 +111,10 @@ for dir in "$RECIPES"/*/; do
     # Processus bash -e dédié : set -e garanti, échec isolé du runner.
     df -h "$LFS" | tail -n1 >>"$_nova_logfile"
     printf 'set -e\ncd "$1" || exit 1\nsource "$2"\nnova_build\n' > "$WORK/.build.sh"
-    bash "$WORK/.build.sh" "$srcdir" "$recipe" >>"$_nova_logfile" 2>&1
-    nova_rc=$?
+    # '|| nova_rc=$?' : sans ce garde, set -e tuerait le runner parent dès le
+    # premier échec, avant la capture, et aucune ligne [ fail ] ne serait écrite.
+    nova_rc=0
+    bash "$WORK/.build.sh" "$srcdir" "$recipe" >>"$_nova_logfile" 2>&1 || nova_rc=$?
     if [[ $nova_rc -eq 0 ]]; then
         touch "$STAMPS/$name"
         log_ok "$name"
