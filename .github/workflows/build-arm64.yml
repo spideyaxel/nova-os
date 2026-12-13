@@ -35,6 +35,10 @@ on:
         type: choice
         options: ["0", "1"]
         default: "0"
+      restore_board:
+        description: "Reprendre l'image d'une autre carte (ex. rpi5) au lieu de partir de zéro"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -105,17 +109,21 @@ jobs:
       # Reprise : restaurer l'image de la dernière exécution (même échouée).
       # La clé est unique par exécution pour forcer la sauvegarde en fin de job,
       # mais restore-keys récupère la plus récente.
+      # actions/cache indexe aussi les entrées par la liste de chemins : pour
+      # reprendre l'image d'une AUTRE carte, il faut restaurer exactement les
+      # chemins sous lesquels elle a été sauvegardée (restore_board). La
+      # sauvegarde en fin de job, elle, reste toujours aux chemins de la carte
+      # courante.
       - name: Restaurer l'image de build
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
-            output/NOVA-OS-${{ inputs.board }}.img
-            output/disk-${{ inputs.board }}.env
+            output/NOVA-OS-${{ inputs.restore_board || inputs.board }}.img
+            output/disk-${{ inputs.restore_board || inputs.board }}.env
           key: nova-img-${{ inputs.board }}-${{ inputs.stage }}-${{ github.run_id }}
           restore-keys: |
-            nova-img-${{ inputs.board }}-${{ inputs.stage }}-
-            nova-img-${{ inputs.board }}-
-            nova-img-
+            nova-img-${{ inputs.restore_board || inputs.board }}-${{ inputs.stage }}-
+            nova-img-${{ inputs.restore_board || inputs.board }}-
 
       # Le rootfs (aarch64, systemd) ne dépend PAS de la carte : seule la
       # partition de démarrage l'est (noyau, DTB, firmware, config.txt,
