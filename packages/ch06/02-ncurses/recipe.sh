@@ -25,8 +25,12 @@ nova_build() {
                 --with-cxx-shared             \
                 --without-debug               \
                 --without-ada                 \
+                --without-tests               \
                 --disable-stripping           \
                 AWK=gawk
+    # --without-tests : la démo C++ ne se lie pas contre la libgcc de la
+    # toolchain temporaire (symbole _Unwind_* caché) ; elle n'est jamais
+    # installée, donc elle n'apporte rien au chroot.
     make
     make DESTDIR="$LFS" install
     # -f : ncurses 6.6 crée déjà ce lien à l'installation ; le livre écrit
