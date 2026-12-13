@@ -140,6 +140,9 @@ Dernière mise à jour : 2026-12-11
     `cfff58c8d13551d3738e5001b51c540db069117fabd49123312fc1ddf77c4a29`
   - artifact GitHub : `NOVA-OS-rpi5` (2,2 Go annoncés par l'API)
   - cmdline : `root=PARTUUID=afc6dcd8-0fd8-4040-a39b-4849f097aa6f`
+  - **vérifié localement** : `.img.xz` 2 221 663 552 octets, sha256
+    `f7657b58…` = manifeste ; décompression complète en flux, sha256 de
+    l'image = `cfff58c8…` = manifeste (les deux MATCH)
 
 ### Pas encore vérifié
 - Image `.img` produite par CI mais **non testée sur matériel réel**.
