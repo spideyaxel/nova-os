@@ -41,5 +41,6 @@ nova_build() {
                  target_configargs=gcc_cv_target_thread_file=posix
     make
     make DESTDIR="$LFS" install
-    ln -sv gcc "$LFS/usr/bin/cc"
+    # -f : reprise après échec sans casser sur un lien déjà présent.
+    ln -sfv gcc "$LFS/usr/bin/cc"
 }

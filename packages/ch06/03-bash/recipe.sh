@@ -14,5 +14,6 @@ nova_build() {
                 --docdir=/usr/share/doc/bash-5.3
     make
     make DESTDIR="$LFS" install
-    ln -sv bash "$LFS/bin/sh"
+    # -f : reprise après échec sans casser sur un lien déjà présent.
+    ln -sfv bash "$LFS/bin/sh"
 }
