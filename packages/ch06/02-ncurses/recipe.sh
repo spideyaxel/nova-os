@@ -29,6 +29,8 @@ nova_build() {
                 AWK=gawk
     make
     make DESTDIR="$LFS" install
-    ln -sv libncursesw.so "$LFS/usr/lib/libncurses.so"
+    # -f : ncurses 6.6 crée déjà ce lien à l'installation ; le livre écrit
+    # `ln -sv`, qui échoue sous set -e quand la cible existe.
+    ln -sfv libncursesw.so "$LFS/usr/lib/libncurses.so"
     sed -e 's/^#if.*XOPEN.*$/#if 1/' -i "$LFS/usr/include/curses.h"
 }
